@@ -13,9 +13,14 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow.workspace = true
+chrono.workspace = true
 clap.workspace = true
 nectarpilot-core.workspace = true
+nectarpilot-engine.workspace = true
 nectarpilot-platform.workspace = true
 nectarpilot-relay.workspace = true
 nectarpilot-script.workspace = true
 nectarpilot-vision.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+tokio.workspace = true
