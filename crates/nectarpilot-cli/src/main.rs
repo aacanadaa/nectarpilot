@@ -271,6 +271,38 @@ fn describe(message: &RelayMessage) -> String {
         RelayMessage::Command { action } => format!("command action={action}"),
         RelayMessage::Ack { request_id } => format!("ack request_id={request_id}"),
         RelayMessage::Error { code, message } => format!("error code={code} message={message}"),
+        RelayMessage::SetRoleAck { role, ok } => format!("set_role_ack role={role:?} ok={ok}"),
+        RelayMessage::Status {
+            identity,
+            role,
+            status,
+            field,
+            ..
+        } => format!("status identity={identity} role={role:?} status={status} field={field:?}"),
+        RelayMessage::Subscribe { topics } => format!("subscribe topics={topics:?}"),
+        RelayMessage::AltAction {
+            slot,
+            field,
+            use_default,
+        } => format!("alt_action slot={slot} field={field} use_default={use_default}"),
+        RelayMessage::Mondo { identity, instance } => {
+            format!("mondo identity={identity} instance={instance}")
+        }
+        RelayMessage::TadSync {
+            main_identity,
+            boosted_field,
+            glitter_active,
+        } => format!(
+            "tad_sync main={main_identity} field={boosted_field:?} glitter={glitter_active}"
+        ),
+        RelayMessage::VicDetect { identities, field } => {
+            format!("vic_detect field={field} identities={identities:?}")
+        }
+        RelayMessage::SearchedServer {
+            instance,
+            found_vic,
+            night,
+        } => format!("searched_server instance={instance} found_vic={found_vic} night={night}"),
     }
 }
 
