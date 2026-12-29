@@ -6,6 +6,8 @@ members = [
     "crates/nectarpilot-platform",
     "crates/nectarpilot-script",
     "crates/nectarpilot-relay",
+    "crates/nectarpilot-engine",
+    "crates/nectarpilot-ipc",
     "crates/nectarpilot-cli",
 ]
 
@@ -19,13 +21,28 @@ rust-version = "1.80"
 
 [workspace.dependencies]
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 serde_yaml = "0.9"
 thiserror = "1.0"
 anyhow = "1.0"
 clap = { version = "4.5", features = ["derive", "env"] }
+tokio = { version = "1", features = ["full"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+directories = "5.0"
+notify = "6.1"
+async-trait = "0.1"
 
 nectarpilot-core = { path = "crates/nectarpilot-core" }
 nectarpilot-vision = { path = "crates/nectarpilot-vision" }
 nectarpilot-platform = { path = "crates/nectarpilot-platform" }
 nectarpilot-script = { path = "crates/nectarpilot-script" }
 nectarpilot-relay = { path = "crates/nectarpilot-relay" }
+nectarpilot-engine = { path = "crates/nectarpilot-engine" }
+nectarpilot-ipc = { path = "crates/nectarpilot-ipc" }

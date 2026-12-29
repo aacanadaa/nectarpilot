@@ -1,12 +1,21 @@
-//! Core domain, configuration, scoring, scheduling, and safety primitives for
-//! NectarPilot. This crate is intentionally free of OS, network, and game
-//! automation side effects so it can be tested deterministically.
+//! Core domain, configuration, reactive path store, AI profiles, planter
+//! scheduling, and safety primitives for NectarPilot.
 
+pub mod accounts;
 pub mod config;
+pub mod curves;
 pub mod error;
 pub mod model;
+pub mod persistence;
+pub mod planters;
+pub mod presets;
+pub mod profiles;
 pub mod scheduler;
 pub mod scoring;
+pub mod state;
+pub mod statistics;
+pub mod store;
+pub mod tokens;
 pub mod watchdog;
 
 pub use config::AppConfig;
