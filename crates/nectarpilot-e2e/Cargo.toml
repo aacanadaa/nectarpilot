@@ -12,8 +12,6 @@ nectarpilot-core.workspace = true
 nectarpilot-vision.workspace = true
 nectarpilot-platform.workspace = true
 nectarpilot-script.workspace = true
-nectarpilot-relay.workspace = true
-nectarpilot-engine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true
@@ -26,4 +24,6 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 tokio-tungstenite = "0.24"
 
 [dev-dependencies]
+nectarpilot-relay.workspace = true
+nectarpilot-engine.workspace = true
 nectarpilot-ipc.workspace = true

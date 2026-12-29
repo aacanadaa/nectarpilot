@@ -7,7 +7,7 @@
 
 use std::path::Path;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
@@ -1131,7 +1131,9 @@ fn platform_live_input_kill_switch_and_dry_run_safety() {
             600,
         );
         assert_eq!(backend.name(), "windows-sendinput");
-        assert!(backend.kill_switch_flag().load(Ordering::SeqCst));
+        assert!(backend
+            .kill_switch_flag()
+            .load(std::sync::atomic::Ordering::SeqCst));
         let expected = PlatformError::Input("kill switch active".to_owned());
         assert_eq!(backend.move_to(10.0, 20.0).unwrap_err(), expected);
         assert_eq!(backend.click(MouseButton::Left).unwrap_err(), expected);

@@ -38,7 +38,6 @@ hex = "0.4"
 base64 = "0.22"
 directories = "5.0"
 notify = "6.1"
-async-trait = "0.1"
 
 nectarpilot-core = { path = "crates/nectarpilot-core" }
 nectarpilot-vision = { path = "crates/nectarpilot-vision" }

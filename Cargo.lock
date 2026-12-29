@@ -2413,7 +2413,6 @@ dependencies = [
 name = "nectarpilot-engine"
 version = "0.1.0"
 dependencies = [
- "async-trait",
  "chrono",
  "nectarpilot-core",
  "nectarpilot-platform",
@@ -2422,7 +2421,6 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
- "tokio",
  "tracing",
 ]
 
