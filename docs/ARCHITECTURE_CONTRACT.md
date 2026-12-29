@@ -9,9 +9,10 @@ This document pins the exact crate graph, file ownership boundaries, core traits
 ## 1. Strict Clean-Room & Security Rules (Non-Negotiable)
 
 1. **Clean-room boundary:**
-   - Implementers may read ONLY NectarPilot files, this contract, and functional/architectural specs in `C:\Users\saori_a\orca\workspaces\RevolutionMacroRE\scad\docs\*.md`.
-   - **NEVER** read, copy, embed, reference, or decrypt anything under `RevolutionMacroRE\scad\study\` or `RevolutionMacroRE\scad\artifacts\` (no extracted frontend bundles, images, fonts, `.bin` model/pattern files, disassembly, or proprietary keys).
+   - Implementers may read ONLY NectarPilot files, this contract, and clean functional/architectural specifications derived from public documentation and an external functional specification.
+   - **NEVER** read, copy, embed, reference, or decrypt anything from any external proprietary reverse-engineering directory (no extracted frontend bundles, images, fonts, `.bin` model/pattern files, disassembly, or proprietary keys).
    - **Zero** proprietary branding, URLs, account servers, OAuth flows, paid tiers, license keys, HWID fingerprinting, DRM/virtualizer hooks, Tor binaries, or default-on telemetry/crash upload.
+   - Run `python scripts/clean_room_audit.py` before every merge; it enforces the prohibited-identifier and opaque-blob checks with zero allowlist exceptions.
 2. **Security-by-default invariants (addressing all 15 findings in reference `docs/12`):**
    - `capture.dry_run: true` and `safety.dry_run_default: true` by default; live input requires an explicit `LiveInputUnlock` AND an un-triggered kill switch (`F8` default).
    - All network services default to loopback `127.0.0.1`. Non-loopback LAN relay requires explicit `allow_lan: true` AND authenticated AEAD encryption (never plaintext LAN traffic).
@@ -96,7 +97,7 @@ To prevent merge conflicts, each worker edits ONLY its assigned paths:
 | Worker | Owned Paths |
 | --- | --- |
 | `w4-desktop-shell` | `crates/nectarpilot-desktop/**` (+ adding member to root `Cargo.toml` if not yet added) |
-| `w4-verify-audit` | `tests/**`, `scripts/clean_room_audit.py`, `docs/*.md`, `README.md`, `.github/workflows/ci.yml` |
+| `w4-verify-audit` | `crates/nectarpilot-e2e/**`, `scripts/clean_room_audit.py`, `docs/*.md`, `README.md`, `.github/workflows/ci.yml` |
 
 ---
 

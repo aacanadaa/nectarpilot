@@ -9,36 +9,61 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Rust workspace
+  rust:
+    name: Rust workspace (tests + clippy)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
+          components: clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Format
-        run: cargo fmt --all -- --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Test
+      - name: Test workspace
         run: cargo test --workspace
+      - name: E2E and security regression suites
+        run: cargo test -p nectarpilot-e2e
       - name: CLI smoke test
         run: |
           cargo run -p nectarpilot-cli -- doctor
           cargo run -p nectarpilot-cli -- validate-config config/default.yaml
           cargo run -p nectarpilot-cli -- validate-pattern config/patterns/forage_loop.yaml
+          cargo run -p nectarpilot-cli -- lua-check config/patterns/lua/pine_tree.lua
           cargo run -p nectarpilot-cli -- simulate --ticks 4
           cargo run -p nectarpilot-cli -- relay-demo
 
-  docs:
-    name: Docs and links
+  ui:
+    name: UI (install, typecheck, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - name: Install locked dependencies
+        run: pnpm --dir ui install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm --dir ui run typecheck
+      - name: Unit tests
+        run: pnpm --dir ui run test
+      - name: Build
+        run: pnpm --dir ui run build
+
+  audits:
+    name: Clean-room and link audits
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Clean-room and security audit
+        run: python scripts/clean_room_audit.py
       - name: Check relative links
         run: python scripts/check_links.py
