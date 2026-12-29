@@ -2362,7 +2362,6 @@ dependencies = [
 name = "nectarpilot-core"
 version = "0.1.0"
 dependencies = [
- "chrono",
  "directories",
  "hex",
  "serde",
@@ -2418,7 +2417,6 @@ dependencies = [
  "chrono",
  "nectarpilot-core",
  "nectarpilot-platform",
- "nectarpilot-relay",
  "nectarpilot-script",
  "nectarpilot-vision",
  "serde",

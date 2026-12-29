@@ -11,7 +11,6 @@ nectarpilot-core.workspace = true
 nectarpilot-vision.workspace = true
 nectarpilot-platform.workspace = true
 nectarpilot-script.workspace = true
-nectarpilot-relay.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
