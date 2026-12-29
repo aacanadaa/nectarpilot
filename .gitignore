@@ -1,0 +1,26 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Local runtime data and captures
+/data/
+/artifacts/
+/logs/
+*.png
+*.jpg
+*.jpeg
+*.webm
+*.mp4
+*.dmp
+
+# Models and datasets are not committed by default (license/size review required)
+/models/
+/datasets/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

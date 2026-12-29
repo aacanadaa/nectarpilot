@@ -1,0 +1,34 @@
+# Example declarative pattern (M0). Lua 5.4 sandbox is planned for M2.
+# Patterns are data, not arbitrary code: validation enforces step, repeat,
+# depth and sleep limits before anything is sent to an input backend.
+name: forage_loop
+description: Simple diagonal sweep with a short hold and status ping
+tags: [gather, demo]
+steps:
+  - op: status
+    message: "starting forage sweep"
+  - op: set_yaw
+    yaw: 2
+  - op: move_to
+    x: 0.20
+    y: 0.30
+  - op: sleep
+    ms: 250
+  - op: repeat
+    times: 2
+    steps:
+      - op: walk_to
+        vertex: "meadow-a"
+      - op: key
+        key: "w"
+        hold_ms: 180
+      - op: sleep
+        ms: 120
+  - op: jump
+  - op: status
+    message: "forage sweep complete"
+limits:
+  max_steps: 64
+  max_repeat: 16
+  max_sleep_ms: 5000
+  max_depth: 4

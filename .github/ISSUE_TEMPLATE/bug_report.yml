@@ -1,0 +1,45 @@
+name: Bug report
+description: Report a reproducible bug in NectarPilot
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove any personal data, account names, tokens, or chat logs before posting."
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "0.1.0 or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and platform
+      placeholder: "Windows 11, macOS 14 arm64, Ubuntu 24.04…"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs / config (redacted)
+      render: shell
+  - type: checkboxes
+    id: cleanroom
+    attributes:
+      label: Clean-room confirmation
+      options:
+        - label: I have not included code, assets, models, or secrets from a proprietary app.
+          required: true

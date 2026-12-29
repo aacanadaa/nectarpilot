@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Rust workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: CLI smoke test
+        run: |
+          cargo run -p nectarpilot-cli -- doctor
+          cargo run -p nectarpilot-cli -- validate-config config/default.yaml
+          cargo run -p nectarpilot-cli -- validate-pattern config/patterns/forage_loop.yaml
+          cargo run -p nectarpilot-cli -- simulate --ticks 4
+          cargo run -p nectarpilot-cli -- relay-demo
+
+  docs:
+    name: Docs and links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check relative links
+        run: python scripts/check_links.py

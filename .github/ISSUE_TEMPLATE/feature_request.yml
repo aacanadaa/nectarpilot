@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose a new capability or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: User need / problem
+      description: Describe the problem in your own words. Do not paste code/config from another product.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Inputs, outputs, configuration, dry-run preview, and safety considerations.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - core / scoring
+        - vision / OCR
+        - capture / input
+        - automation module
+        - scripting / patterns
+        - relay / remote
+        - UI / accessibility
+        - docs / community
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Boundaries
+      options:
+        - label: This proposal is local-first and free/open-source (no paid tier or mandatory cloud).
+          required: true
+        - label: This proposal does not require injection, anti-cheat evasion, or copied proprietary material.
+          required: true

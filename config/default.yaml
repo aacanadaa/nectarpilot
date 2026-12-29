@@ -1,0 +1,79 @@
+# NectarPilot default configuration (clean-room scaffold)
+# Safety defaults: dry-run capture, loopback-only services, telemetry off,
+# remote control off. See docs/DESIGN_SPEC.md and docs/CONFIGURATION.md.
+schema_version: 1
+
+capture:
+  backend: auto              # auto | mock | windows | macos | linux (platform backends: planned)
+  target_fps: 30
+  detection_fps: 10
+  dry_run: true
+  allow_window_capture_fallback: true
+
+vision:
+  backend: color-blob        # color-blob (M0 baseline) | onnx (planned)
+  min_confidence: 0.55
+  max_detections_per_frame: 128
+  smoothing_frames: 2
+  model_dir: models
+
+gather:
+  profile: balanced          # balanced | eco | ultra
+  hive: blue                 # blue | red | mixed
+  mode: balanced             # balanced | eco | ultra
+  max_move_distance_px: 900.0
+  movement_tick_ms: 100
+  stuck_timeout_seconds: 30
+
+planters:
+  enabled: false
+  max_planters: 2
+  horizon_minutes: 240
+  tracks:
+    - id: clay_1
+      field: meadow
+      planter: clay
+      cycle_minutes: 60
+      loot_interval_minutes: 45
+    - id: candy_1
+      field: clover
+      planter: candy
+      cycle_minutes: 90
+      loot_interval_minutes: 45
+    - id: hydro_1
+      field: pine
+      planter: hydro
+      cycle_minutes: 120
+      loot_interval_minutes: 45
+
+quests:
+  enabled: false
+  auto_turn_in: true
+  max_active: 3
+
+relay:
+  enabled: false
+  bind_addr: 127.0.0.1
+  port: 39123
+  allow_lan: false           # must be explicitly enabled; LAN bind requires opt-in
+  join_policy: approval      # open | approval | trusted_only
+  max_members: 8
+
+remote:
+  enabled: false             # remote control is opt-in and off by default
+  require_session_approval: true
+  allow_web_ui: true         # local dashboard preview only
+  bind_addr: 127.0.0.1
+  port: 39124
+
+telemetry:
+  enabled: false             # no telemetry by default; opt-in only
+  crash_reports: false
+  anonymous_metrics: false
+
+safety:
+  dry_run_default: true
+  enable_kill_switch: true
+  kill_switch_hotkey: F8
+  max_consecutive_errors: 5
+  max_actions_per_minute: 600

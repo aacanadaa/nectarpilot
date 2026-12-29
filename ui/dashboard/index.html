@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>NectarPilot — Local Control Panel (Preview)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="./index.html" aria-label="NectarPilot home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M24 4 40.5 13.5v19L24 44 7.5 33V13.5L24 4Z" fill="none" stroke="currentColor" stroke-width="2.6"/>
+            <path d="M24 12 33 17.5v11L24 34l-9-5.5v-11L24 12Z" fill="currentColor" opacity=".9"/>
+            <circle cx="24" cy="23" r="3.2" fill="#0f1512"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>NectarPilot</strong>
+          <small>local-first macro</small>
+        </span>
+      </a>
+
+      <nav class="nav-list" role="tablist" aria-label="Dashboard sections">
+        <button class="nav-item is-active" role="tab" aria-selected="true" data-tab="overview">
+          <span class="nav-dot dot-honey"></span> Overview
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="gather">
+          <span class="nav-dot dot-mint"></span> Gather
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="planters">
+          <span class="nav-dot dot-blue"></span> Planters
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="relay">
+          <span class="nav-dot dot-violet"></span> Relay
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="settings">
+          <span class="nav-dot dot-muted"></span> Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="eyebrow">Safety default</span>
+        <strong>Dry run is on</strong>
+        <p>No screen capture, input injection, or network calls happen in this preview.</p>
+        <label class="switch-row">
+          <span>Preview simulation</span>
+          <input type="checkbox" id="simToggle" />
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>v0.1.0 · MIT</span>
+        <span>clean-room scaffold</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Local Control Panel · M0 Preview</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="topbar-meta">
+          <span class="pill pill-honey">Dry run</span>
+          <span class="pill pill-mint">No telemetry</span>
+          <span class="pill pill-muted"><span class="live-dot" id="simDot"></span><span id="simLabel">Simulation paused</span></span>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="tab-panel is-active" id="tab-overview" role="tabpanel">
+        <div class="hero-grid">
+          <article class="card hero-card">
+            <div class="hero-copy">
+              <p class="eyebrow">Active field</p>
+              <h2 id="currentField">Meadow</h2>
+              <p class="muted">Blue hive · Balanced profile · deterministic color-blob baseline</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" id="toggleSimBtn" type="button">Start preview</button>
+                <button class="btn btn-ghost" id="resetBtn" type="button">Reset demo</button>
+              </div>
+            </div>
+            <div class="honeycomb-art" aria-hidden="true">
+              <svg viewBox="0 0 220 200" role="img">
+                <defs>
+                  <linearGradient id="honeyGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffd45e"/>
+                    <stop offset="1" stop-color="#e79a16"/>
+                  </linearGradient>
+                </defs>
+                <g fill="none" stroke="url(#honeyGrad)" stroke-width="2.5" opacity=".95">
+                  <path d="M70 22h44l22 38-22 38H70L48 60l22-38Z"/>
+                  <path d="M136 22h44l22 38-22 38h-44l-22-38 22-38Z" opacity=".55"/>
+                  <path d="M103 90h44l22 38-22 38h-44l-22-38 22-38Z" opacity=".8"/>
+                  <path d="M37 90h44l22 38-22 38H37l-22-38 22-38Z" opacity=".45"/>
+                  <path d="M169 90h44l-9 15" opacity=".25"/>
+                  <circle cx="92" cy="60" r="13" fill="url(#honeyGrad)" opacity=".9" stroke="none"/>
+                  <circle cx="125" cy="128" r="10" fill="url(#honeyGrad)" opacity=".7" stroke="none"/>
+                </g>
+              </svg>
+            </div>
+          </article>
+
+          <article class="card safety-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Safety rails</p>
+                <h3>Local-first by construction</h3>
+              </div>
+              <span class="badge badge-mint">7 enabled</span>
+            </div>
+            <ul class="check-list">
+              <li><span class="check">✓</span> Dry-run capture and recorded input by default</li>
+              <li><span class="check">✓</span> Remote control off; explicit per-session approval required when enabled</li>
+              <li><span class="check">✓</span> Telemetry and crash upload disabled by default</li>
+              <li><span class="check">✓</span> Relay binds loopback unless LAN access is explicitly enabled</li>
+              <li><span class="check">✓</span> Pattern budgets: steps, repeats, depth, and sleep caps</li>
+              <li><span class="check">✓</span> Allowlisted relay commands only</li>
+              <li><span class="check">✓</span> Emergency kill switch enabled (F8)</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="stat-grid">
+          <article class="card stat">
+            <span class="stat-label">Honey / hour</span>
+            <strong id="statHoney">—</strong>
+            <small>simulated preview metric</small>
+          </article>
+          <article class="card stat">
+            <span class="stat-label">Tokens detected</span>
+            <strong id="statTokens">0</strong>
+            <small>color-blob baseline</small>
+          </article>
+          <article class="card stat">
+            <span class="stat-label">Active buffs</span>
+            <strong id="statBuffs">1</strong>
+            <small>honey made ×1.25 (demo)</small>
+          </article>
+          <article class="card stat">
+            <span class="stat-label">Backpack</span>
+            <strong id="statBackpack">0%</strong>
+            <small>dry-run estimate</small>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Vision feed</p>
+                <h3>Latest detections</h3>
+              </div>
+              <span class="badge">synthetic frames</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Class</th><th>Kind</th><th>Conf.</th><th>Centroid</th><th>Score</th></tr>
+                </thead>
+                <tbody id="detectionRows">
+                  <tr><td colspan="5" class="empty-cell">Start the preview simulation to see detections.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Architecture</p>
+                <h3>Clean-room pipeline</h3>
+              </div>
+            </div>
+            <ol class="pipeline">
+              <li><span>01</span><div><strong>Capture</strong><small>Windows/macOS/Linux backends behind one trait; mock today</small></div></li>
+              <li><span>02</span><div><strong>Vision / OCR</strong><small>Color-blob baseline now; ONNX + OCR adapters next</small></div></li>
+              <li><span>03</span><div><strong>Decision core</strong><small>Explainable priority scorer + movement profiles</small></div></li>
+              <li><span>04</span><div><strong>Automation modules</strong><small>Gather, planters, quests, memory match, hops, relay</small></div></li>
+              <li><span>05</span><div><strong>Input + safety</strong><small>Dry-run recording, budgets, kill switch, watchdogs</small></div></li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- GATHER -->
+      <section class="tab-panel" id="tab-gather" role="tabpanel" hidden>
+        <div class="two-col">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Gather profile</p>
+                <h3>Explainable priorities</h3>
+              </div>
+              <span class="badge badge-mint">local</span>
+            </div>
+            <div class="form-grid">
+              <label>Hive color
+                <select id="hiveSelect">
+                  <option value="blue" selected>Blue</option>
+                  <option value="red">Red</option>
+                  <option value="mixed">Mixed</option>
+                </select>
+              </label>
+              <label>Mode
+                <select id="modeSelect">
+                  <option value="balanced" selected>Balanced</option>
+                  <option value="eco">Eco</option>
+                  <option value="ultra">Ultra</option>
+                </select>
+              </label>
+            </div>
+            <div class="bar-list" id="weightBars">
+              <div class="bar-row"><span>Pollen</span><div class="bar"><i style="width:58%"></i></div><b>1.00</b></div>
+              <div class="bar-row"><span>Nectar</span><div class="bar"><i style="width:72%"></i></div><b>1.40</b></div>
+              <div class="bar-row"><span>Honey</span><div class="bar"><i style="width:66%"></i></div><b>1.30</b></div>
+              <div class="bar-row"><span>Precision target</span><div class="bar"><i style="width:96%"></i></div><b>3.00</b></div>
+            </div>
+            <p class="note">Scores = base weight × class multiplier × buff multiplier × confidence − distance penalty + urgency bonus. No opaque cloud model decides targets.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Detection backends</p>
+                <h3>Bring your own model</h3>
+              </div>
+            </div>
+            <div class="backend-list">
+              <div class="backend-row">
+                <span class="badge badge-mint">available now</span>
+                <div><strong>Color-blob baseline</strong><small>Zero dependencies; deterministic synthetic-frame tests; useful fallback.</small></div>
+              </div>
+              <div class="backend-row">
+                <span class="badge badge-honey">planned M2</span>
+                <div><strong>ONNX Runtime adapter</strong><small>Generic detector trait; community-trained models under a reviewed model card and license.</small></div>
+              </div>
+              <div class="backend-row">
+                <span class="badge badge-honey">planned M2</span>
+                <div><strong>OCR adapter</strong><small>Local inventory/quest/menu text extraction with confidence thresholds and caching.</small></div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Clean-room rule:</strong> no proprietary models, extracted assets, or reverse-engineered code from other macros. Every model must carry a license and dataset provenance.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PLANTERS -->
+      <section class="tab-panel" id="tab-planters" role="tabpanel" hidden>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Planter Studio</p>
+              <h3>Deterministic scheduler preview</h3>
+            </div>
+            <span class="badge">horizon 240m · max 2 active</span>
+          </div>
+          <div class="timeline" id="planterTimeline" aria-label="Planter timeline"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Minute</th><th>Action</th><th>Track</th><th>Field</th><th>Planter</th></tr></thead>
+              <tbody id="planterRows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- RELAY -->
+      <section class="tab-panel" id="tab-relay" role="tabpanel" hidden>
+        <div class="two-col">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Local relay</p>
+                <h3>Approval-first coordination</h3>
+              </div>
+              <span class="badge badge-muted">disabled by default</span>
+            </div>
+            <div class="kv-grid">
+              <div><small>Default bind</small><strong>127.0.0.1:39123</strong></div>
+              <div><small>LAN opt-in</small><strong>required</strong></div>
+              <div><small>Join policy</small><strong>approval</strong></div>
+              <div><small>Join code (demo)</small><strong class="mono">K7M-P4Q2</strong></div>
+            </div>
+            <p class="note">The M0 relay engine is in-memory only. Network transport with authentication and encryption lands in M4.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">Members</p>
+                <h3>Demo session</h3>
+              </div>
+            </div>
+            <ul class="member-list">
+              <li><span class="avatar avatar-honey">M</span><div><strong>main</strong><small>role: main · connected</small></div><span class="badge badge-mint">approved</span></li>
+              <li><span class="avatar avatar-blue">A</span><div><strong>alt1</strong><small>role: search · connected</small></div><span class="badge badge-mint">approved</span></li>
+              <li><span class="avatar avatar-muted">?</span><div><strong>alt2</strong><small>role: alt · waiting</small></div><span class="badge badge-muted">idle</span></li>
+            </ul>
+            <div class="callout"><strong>Commands are allowlisted:</strong> start, pause, resume, stop, status, harvest, profile. Anything else is rejected before UI or macro logic sees it.</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="tab-panel" id="tab-settings" role="tabpanel" hidden>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Secure defaults</p>
+              <h3>Privacy and control</h3>
+            </div>
+            <span class="badge badge-mint">config-validated</span>
+          </div>
+          <div class="settings-grid">
+            <label class="setting-row">
+              <div><strong>Dry-run mode</strong><small>Record inputs instead of sending them to the OS</small></div>
+              <span class="switch static"><input type="checkbox" checked disabled /><i></i></span>
+            </label>
+            <label class="setting-row">
+              <div><strong>Telemetry</strong><small>No analytics or crash upload by default</small></div>
+              <span class="switch static"><input type="checkbox" disabled /><i></i></span>
+            </label>
+            <label class="setting-row">
+              <div><strong>Remote control</strong><small>Off by default; per-session approval mandatory when enabled</small></div>
+              <span class="switch static"><input type="checkbox" disabled /><i></i></span>
+            </label>
+            <label class="setting-row">
+              <div><strong>LAN relay</strong><small>Loopback-only unless explicitly enabled in config</small></div>
+              <span class="switch static"><input type="checkbox" disabled /><i></i></span>
+            </label>
+            <label class="setting-row">
+              <div><strong>Kill switch</strong><small>Stops automation immediately · F8</small></div>
+              <kbd>F8</kbd>
+            </label>
+            <label class="setting-row">
+              <div><strong>Input budget</strong><small>Caps actions per minute and consecutive errors</small></div>
+              <span class="badge">600 / min</span>
+            </label>
+          </div>
+          <p class="note">These cards mirror <code>config/default.yaml</code>. The static preview does not persist changes; the desktop UI arrives in M1/M2.</p>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>NectarPilot M0 preview — original clean-room code, MIT licensed.</span>
+        <span>No game connection, no input injection, no network requests.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

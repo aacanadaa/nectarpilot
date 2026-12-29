@@ -1,0 +1,21 @@
+[package]
+name = "nectarpilot-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "nectarpilot"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+nectarpilot-core.workspace = true
+nectarpilot-platform.workspace = true
+nectarpilot-relay.workspace = true
+nectarpilot-script.workspace = true
+nectarpilot-vision.workspace = true
