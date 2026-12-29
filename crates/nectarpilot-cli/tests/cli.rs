@@ -451,6 +451,7 @@ fn serve_enforces_loopback_and_reports_plan() {
             "--mcp",
             "--mcp-port",
             "38555",
+            "--check",
         ])
         .output()
         .unwrap();
@@ -462,7 +463,7 @@ fn serve_enforces_loopback_and_reports_plan() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("http://127.0.0.1:39124"));
     assert!(stdout.contains("http://127.0.0.1:38555/mcp"));
-    assert!(stdout.contains("Run IPC server host via Gate 3 wiring (nectarpilot_ipc::start_ipc_server)"));
+    assert!(stdout.contains("check: OK"));
 }
 
 #[test]

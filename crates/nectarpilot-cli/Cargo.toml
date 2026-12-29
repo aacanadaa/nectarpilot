@@ -17,6 +17,7 @@ chrono.workspace = true
 clap.workspace = true
 nectarpilot-core.workspace = true
 nectarpilot-engine.workspace = true
+nectarpilot-ipc.workspace = true
 nectarpilot-platform.workspace = true
 nectarpilot-relay.workspace = true
 nectarpilot-script.workspace = true

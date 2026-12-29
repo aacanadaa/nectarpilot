@@ -1329,10 +1329,69 @@ fn run_serve(config_path: &Path, options: ServeOptions) -> Result<()> {
         return Ok(());
     }
 
-    // Gate 3 wiring point: replace the placeholder below with the loopback IPC
-    // host start/shutdown call once nectarpilot-ipc's `start_ipc_server` lands.
-    println!("Run IPC server host via Gate 3 wiring (nectarpilot_ipc::start_ipc_server)");
-    Ok(())
+    // Loopback IPC server host wired to nectarpilot-ipc (Gate 3).
+    let ui_dist = {
+        let relative = PathBuf::from("ui/dist");
+        if relative.exists() {
+            Some(relative)
+        } else {
+            let from_manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../ui/dist");
+            from_manifest.exists().then_some(from_manifest)
+        }
+    };
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .context("failed to start async runtime for IPC server")?;
+    runtime.block_on(async move {
+        let state = nectarpilot_ipc::new_app_state(config);
+        let ipc_handle = nectarpilot_ipc::start_ipc_server(
+            nectarpilot_ipc::IpcServerConfig {
+                bind_addr: ip,
+                port: options.port,
+                token: None,
+                ui_dist_dir: ui_dist,
+                allow_ui_fallback: true,
+            },
+            state.clone(),
+        )
+        .await
+        .context("failed to start loopback IPC server")?;
+
+        println!("NectarPilot IPC server listening");
+        println!("  url: {}", ipc_handle.url);
+        println!("  ws:  {}", ipc_handle.ws_url("/ws/state"));
+        println!("  bearer_token: {}", ipc_handle.token);
+
+        let mcp_handle = if mcp_enabled {
+            let mcp_cfg = nectarpilot_ipc::mcp_config_from_env().unwrap_or(
+                nectarpilot_ipc::McpServerConfig {
+                    bind_addr: ip,
+                    port: options.mcp_port,
+                    token: nectarpilot_ipc::generate_session_token(),
+                },
+            );
+            let handle = nectarpilot_ipc::start_mcp_server(mcp_cfg, state)
+                .await
+                .context("failed to start opt-in MCP server")?;
+            println!("  mcp_url: {}", handle.url);
+            println!("  mcp_token: {}", handle.token);
+            Some(handle)
+        } else {
+            None
+        };
+
+        println!("Press Ctrl+C to stop.");
+        tokio::signal::ctrl_c()
+            .await
+            .context("failed while waiting for Ctrl+C")?;
+
+        if let Some(handle) = mcp_handle {
+            handle.shutdown();
+        }
+        ipc_handle.shutdown();
+        Ok::<(), anyhow::Error>(())
+    })
 }
 
 fn parse_join_policy(raw: &str) -> Result<JoinPolicy> {

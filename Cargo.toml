@@ -9,6 +9,8 @@ members = [
     "crates/nectarpilot-engine",
     "crates/nectarpilot-ipc",
     "crates/nectarpilot-cli",
+    "crates/nectarpilot-desktop",
+    "crates/nectarpilot-e2e",
 ]
 
 [workspace.package]

@@ -1150,6 +1150,7 @@ dependencies = [
  "clap",
  "nectarpilot-core",
  "nectarpilot-engine",
+ "nectarpilot-ipc",
  "nectarpilot-platform",
  "nectarpilot-relay",
  "nectarpilot-script",
@@ -1171,6 +1172,42 @@ dependencies = [
  "serde_yaml",
  "sha2",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "nectarpilot-desktop"
+version = "0.1.0"
+dependencies = [
+ "nectarpilot-core",
+ "nectarpilot-ipc",
+ "nectarpilot-platform",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "nectarpilot-e2e"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "futures-util",
+ "nectarpilot-core",
+ "nectarpilot-engine",
+ "nectarpilot-ipc",
+ "nectarpilot-platform",
+ "nectarpilot-relay",
+ "nectarpilot-script",
+ "nectarpilot-vision",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "tokio",
+ "tokio-tungstenite",
+ "uuid",
 ]
 
 [[package]]
