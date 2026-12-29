@@ -4,7 +4,7 @@ Thanks for helping build a free, open, local-first macro! We welcome code, docs,
 
 ## Ground rules
 
-1. **Clean-room only.** Read [`docs/CLEAN_ROOM_POLICY.md`](docs/CLEAN_ROOM_POLICY.md) before contributing. Do not copy code, assets, models, datasets, configs, or keys from any other macro or proprietary app.
+
 2. **Open and free forever.** No paid tiers, license checks, account servers, or closed-source modules.
 3. **Safety defaults are sacred.** Keep telemetry off, remote control off, loopback-only networking, dry-run defaults, input budgets, and kill switch behavior unless a design discussion explicitly approves a safe change.
 4. **Be respectful.** Follow [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
