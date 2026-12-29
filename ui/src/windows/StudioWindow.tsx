@@ -14,7 +14,6 @@ import {
 import { usePathValue } from '../lib/store';
 import { useIpc } from '../lib/ipcContext';
 import { useToast } from '../components/Toast';
-import { Badge, type BadgeTone } from '../components/Badge';
 import { CurveEditor } from '../components/CurveEditor';
 import { TokenWeightEditor } from '../components/TokenWeightEditor';
 import { Field, NumberInput, ProgressBar, Select } from '../components/controls';
@@ -41,16 +40,16 @@ interface StudioState {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  standard: '#f6b73c',
-  buff: '#ff9f6b',
-  mark: '#b58cff',
-  blue: '#5ea9ff',
-  red: '#ff6b6b',
-  colorless: '#9aa4b2',
-  field_effect: '#58c98a',
-  special: '#f2c14e',
-  hazard: '#e05d5d',
-  objective: '#38bdf8',
+  standard: '#e5a123',
+  buff: '#d98245',
+  mark: '#b89cd0',
+  blue: '#7eb2d1',
+  red: '#df8c7a',
+  colorless: '#a8a295',
+  field_effect: '#7ab88a',
+  special: '#e5b038',
+  hazard: '#c98878',
+  objective: '#78b0c9',
 };
 
 const TUNING_FIELDS: { key: keyof AiProfile['tuning']; label: string; step: number; min?: number; max?: number }[] = [
@@ -64,17 +63,17 @@ const TUNING_FIELDS: { key: keyof AiProfile['tuning']; label: string; step: numb
   { key: 'sprinkler_cooldown_secs', label: 'Sprinkler cooldown', step: 0.5, min: 0, max: 30 },
 ];
 
-const CATEGORY_TONE: Record<string, BadgeTone> = {
-  standard: 'honey',
-  buff: 'warn',
-  mark: 'violet',
-  blue: 'blue',
-  red: 'red',
-  colorless: 'neutral',
-  field_effect: 'ok',
-  special: 'honey',
-  hazard: 'danger',
-  objective: 'blue',
+const CATEGORY_CLASS: Record<string, string> = {
+  standard: 'is-honey',
+  buff: 'is-warn',
+  mark: 'is-violet',
+  blue: 'is-blue',
+  red: 'is-red',
+  colorless: 'is-neutral',
+  field_effect: 'is-ok',
+  special: 'is-honey',
+  hazard: 'is-danger',
+  objective: 'is-blue',
 };
 
 export function StudioWindow() {
@@ -176,10 +175,10 @@ export function StudioWindow() {
           </div>
         </div>
         <div className="np-window-header-actions">
-          <Badge tone={ipcStatus.offline ? 'honey' : 'ok'} dot title={ipcStatus.detail}>
+          <span className={`np-status-text ${ipcStatus.offline ? 'is-honey' : 'is-ok'}`} title={ipcStatus.detail}>
+            <span className="np-status-dot" aria-hidden="true" />
             {ipcStatus.offline ? 'Offline Preview (Dry-Run)' : 'Live studio link'}
-          </Badge>
-          <Badge tone="neutral">/link · ProfileApply envelopes</Badge>
+          </span>
           <a className="np-btn np-btn-sm" href="./" target="_blank" rel="noopener noreferrer">
             Open Main Window
           </a>
@@ -192,7 +191,7 @@ export function StudioWindow() {
             aria-label="Studio profile"
             value={profileKey}
             onChange={selectProfile}
-            options={profileOptions.map((entry) => ({ value: entry.key, label: `${entry.key} — ${entry.label}` }))}
+            options={profileOptions.map((entry) => ({ value: entry.key, label: `${entry.key}: ${entry.label}` }))}
           />
         </Field>
         <div className="np-inline-actions">
@@ -222,8 +221,8 @@ export function StudioWindow() {
           </button>
         </div>
         <div className="np-studio-profile-meta">
-          <Badge tone="blue">{profile.hive} hive</Badge>
-          <Badge tone="neutral">{profile.mode}</Badge>
+          <span className="np-meta-text np-meta-blue">{profile.hive} hive</span>
+          <span className="np-meta-text">{profile.mode}</span>
           <span className="np-hint">{profile.notes}</span>
         </div>
       </div>
@@ -316,7 +315,7 @@ export function StudioWindow() {
                   <p className="np-card-subtitle">All 67 classes matched to nectarpilot-core IDs.</p>
                 </div>
               </div>
-              <Badge tone="honey">67 classes</Badge>
+              <span className="np-meta-text">67 classes</span>
             </header>
             <div className="np-card-body">
               <TokenWeightEditor profileKey={profileKey} compact />
@@ -366,20 +365,16 @@ export function StudioWindow() {
                         <strong>{rule.label}</strong>
                         {rule.detail ? <p className="np-hint">{rule.detail}</p> : null}
                       </div>
-                      <Badge tone="neutral">{rule.type.replace(/_/g, ' ')}</Badge>
+                      <span className="np-meta-text">{rule.type.replace(/_/g, ' ')}</span>
                     </li>
                   ))}
                 </ol>
               </div>
               <div className="np-field-block">
                 <p className="np-kicker">Patterns</p>
-                <div className="np-chip-row">
-                  {(profile.patterns ?? []).map((pattern) => (
-                    <Badge key={pattern} tone="honey">
-                      {pattern}
-                    </Badge>
-                  ))}
-                </div>
+                <p className="np-hint">
+                  {(profile.patterns ?? []).join(' · ')}
+                </p>
               </div>
             </div>
           </section>
@@ -415,7 +410,7 @@ export function StudioWindow() {
               }))}
               className="np-select-sm"
             />
-            <Badge tone="ok">{recordingList.length} recordings</Badge>
+            <span className="np-meta-text">{recordingList.length} recordings</span>
           </div>
         </header>
         <div className="np-card-body">
@@ -424,11 +419,10 @@ export function StudioWindow() {
           ) : (
             <>
               <div className="np-testbench-meta">
-                <div>
-                  <p className="kicker np-kicker">Recording</p>
+                <div className="np-testbench-meta-line">
+                  <span className="np-kicker">Recording</span>
                   <strong>{activeRecording.name}</strong>
                   <span className="np-hint">
-                    {' '}
                     · {fieldName(activeRecording.field)} · {activeRecording.fps} fps · {activeRecording.tickCount} ticks
                   </span>
                 </div>
@@ -544,7 +538,7 @@ export function StudioWindow() {
                       />
                     ))}
                     <text x={16} y={24} className="np-stage-label">
-                      TEST BENCH · {fieldName(activeRecording.field).toUpperCase()} · TICK {selectedTick + 1}
+                      Test bench · {fieldName(activeRecording.field)} · Tick {selectedTick + 1}
                     </text>
                     <text x={624} y={24} textAnchor="end" className="np-stage-label">
                       {tick.frameTimeMs} ms · {activeRecording.fps} fps
@@ -583,7 +577,15 @@ export function StudioWindow() {
                             strokeWidth={detection.chosen ? 3 : 2}
                             strokeDasharray={isSelected && !detection.chosen ? '5 4' : undefined}
                           />
-                          <rect x={x} y={Math.max(2, y - 17)} width={Math.min(170, w + 74)} height={16} rx={3} fill={color} fillOpacity={0.92} />
+                          <rect
+                            x={x}
+                            y={Math.max(2, y - 17)}
+                            width={Math.min(180, Math.max(w, (detection.label.length + (detection.chosen ? 2 : 0) + 5) * 6.0 + 10))}
+                            height={16}
+                            rx={3}
+                            fill={color}
+                            fillOpacity={0.94}
+                          />
                           <text x={x + 4} y={Math.max(13, y - 5)} className="np-stage-det-label">
                             {detection.chosen ? '★ ' : ''}
                             {detection.label} {detection.confidence.toFixed(2)}
@@ -610,9 +612,9 @@ export function StudioWindow() {
                 <div className="np-testbench-breakdown">
                   <div className="np-subsection-head">
                     <h3 className="np-subsection-title">Score breakdown</h3>
-                    <Badge tone={selectedDetection?.chosen ? 'honey' : 'neutral'}>
+                    <span className={`np-status-text ${selectedDetection?.chosen ? 'is-honey' : 'is-neutral'}`}>
                       {selectedDetection?.chosen ? 'Chosen target' : 'Candidate'}
-                    </Badge>
+                    </span>
                   </div>
                   {selectedDetection && selectedScore ? (
                     <>
@@ -621,9 +623,9 @@ export function StudioWindow() {
                           <strong>{selectedDetection.label}</strong>
                           <code>{selectedDetection.classId}</code>
                         </div>
-                        <Badge tone={CATEGORY_TONE[selectedDetection.category] ?? 'neutral'}>
+                        <span className={`np-status-text ${CATEGORY_CLASS[selectedDetection.category] ?? 'is-neutral'}`}>
                           {selectedDetection.category.replace('_', ' ')}
-                        </Badge>
+                        </span>
                         <span className="np-hint">confidence {selectedDetection.confidence.toFixed(2)}</span>
                       </div>
                       <div className="np-score-final-line">
@@ -664,7 +666,7 @@ export function StudioWindow() {
 
                   <div className="np-subsection-head np-candidates-head">
                     <h3 className="np-subsection-title">Tick candidates</h3>
-                    <Badge tone="neutral">{tick.detections.length} boxes</Badge>
+                    <span className="np-meta-text">{tick.detections.length} boxes</span>
                   </div>
                   <ul className="np-candidate-list">
                     {tick.detections.map((detection) => (
@@ -678,7 +680,7 @@ export function StudioWindow() {
                           <span className="np-candidate-swatch" style={{ background: CATEGORY_COLORS[detection.category] ?? '#9aa4b2' }} aria-hidden="true" />
                           <span className="np-candidate-name">
                             {detection.label}
-                            {detection.chosen ? <Badge tone="honey">target</Badge> : null}
+                            {detection.chosen ? <span className="np-meta-text np-meta-accent">target</span> : null}
                           </span>
                           <span className="np-candidate-score">{detection.finalScore.toFixed(2)}</span>
                         </button>

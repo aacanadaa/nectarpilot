@@ -9,11 +9,11 @@ import {
   RefreshCcw,
   Route,
   Server,
+  ShieldCheck,
   Syringe,
   Zap,
 } from 'lucide-react';
 import { Card } from '../../components/Card';
-import { Badge } from '../../components/Badge';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { Tabs } from '../../components/Tabs';
@@ -190,9 +190,12 @@ export function ToolsTab() {
 
 function SetupNotice() {
   return (
-    <p className="np-hint np-tool-notice">
-      <Badge tone="honey">Dry-run safe</Badge> Every tool respects the global kill switch, dry-run lock, and action rate
-      budget (600 actions/min). Live input requires an explicit unlock in Settings → Macro.
+    <p className="np-tool-notice">
+      <ShieldCheck size={15} aria-hidden="true" />
+      <span>
+        <strong>Dry-run safe:</strong> Every tool respects the global kill switch, dry-run lock, and action rate
+        budget (600 actions/min). Live input requires an explicit unlock in Settings → Macro.
+      </span>
     </p>
   );
 }
@@ -210,7 +213,7 @@ function AutoJellyPanel() {
         title="Auto-Jelly"
         subtitle="Use jelly on eligible bees based on transparent criteria and a hard safety cap."
         icon={<Syringe size={18} />}
-        actions={<Badge tone={jelly.enabled ? 'honey' : 'neutral'}>{jelly.enabled ? 'Enabled' : 'Disabled'}</Badge>}
+        actions={<span className={`np-status-text ${jelly.enabled ? 'is-honey' : 'is-neutral'}`}>{jelly.enabled ? 'Enabled' : 'Disabled'}</span>}
       >
         <Toggle
           label="Enable Auto-Jelly"
@@ -326,7 +329,7 @@ function FieldBoostPanel() {
         title="Auto Field Boost"
         subtitle="Use field boost items on cadence while respecting honey reserve and hourly limits."
         icon={<Zap size={18} />}
-        actions={<Badge tone={boost.enabled ? 'honey' : 'neutral'}>{boost.enabled ? 'Enabled' : 'Disabled'}</Badge>}
+        actions={<span className={`np-status-text ${boost.enabled ? 'is-honey' : 'is-neutral'}`}>{boost.enabled ? 'Enabled' : 'Disabled'}</span>}
       >
         <Toggle
           label="Enable Auto Field Boost"
@@ -444,7 +447,7 @@ function RbcPanel() {
         title="RBC Gather"
         subtitle="Coordinated red-boost cluster gathering with alt rotation and a field picker."
         icon={<Route size={18} />}
-        actions={<Badge tone={rbc.enabled ? 'honey' : 'neutral'}>{rbc.enabled ? 'Enabled' : 'Disabled'}</Badge>}
+        actions={<span className={`np-status-text ${rbc.enabled ? 'is-honey' : 'is-neutral'}`}>{rbc.enabled ? 'Enabled' : 'Disabled'}</span>}
       >
         <Toggle
           label="Enable RBC Gather"
@@ -552,7 +555,7 @@ function TadSyncPanel() {
         title="Tad Sync"
         subtitle="Synchronise alt accounts around tadpole events and glitter windows."
         icon={<RefreshCcw size={18} />}
-        actions={<Badge tone={tad.enabled ? 'honey' : 'neutral'}>{tad.enabled ? 'Enabled' : 'Disabled'}</Badge>}
+        actions={<span className={`np-status-text ${tad.enabled ? 'is-honey' : 'is-neutral'}`}>{tad.enabled ? 'Enabled' : 'Disabled'}</span>}
       >
         <Toggle
           label="Enable Tad Sync"
@@ -609,7 +612,7 @@ function TadSyncPanel() {
         title="Glitter Extend"
         subtitle="Extend active glitter windows on alts when enough glitter is available."
         icon={<Droplets size={18} />}
-        actions={<Badge tone={glitter.enabled ? 'honey' : 'neutral'}>{glitter.enabled ? 'On' : 'Off'}</Badge>}
+        actions={<span className={`np-status-text ${glitter.enabled ? 'is-honey' : 'is-neutral'}`}>{glitter.enabled ? 'On' : 'Off'}</span>}
       >
         <Toggle
           label="Enable Glitter Extend"
@@ -661,7 +664,7 @@ function VicHopPanel() {
         title="Vic Hop"
         subtitle="Hop servers and fields hunting for Vic events."
         icon={<FlaskConical size={18} />}
-        actions={<Badge tone={vic.enabled ? 'honey' : 'neutral'}>{vic.enabled ? 'Enabled' : 'Disabled'}</Badge>}
+        actions={<span className={`np-status-text ${vic.enabled ? 'is-honey' : 'is-neutral'}`}>{vic.enabled ? 'Enabled' : 'Disabled'}</span>}
       >
         <Toggle
           label="Enable Vic Hop"
@@ -758,7 +761,7 @@ function MondoHopPanel() {
         title="Mondo Hop"
         subtitle="Find Mondo Chick lobbies and prioritise the loot you care about."
         icon={<Crown size={18} />}
-        actions={<Badge tone={mondo.enabled ? 'honey' : 'neutral'}>{mondo.enabled ? 'Enabled' : 'Disabled'}</Badge>}
+        actions={<span className={`np-status-text ${mondo.enabled ? 'is-honey' : 'is-neutral'}`}>{mondo.enabled ? 'Enabled' : 'Disabled'}</span>}
       >
         <Toggle
           label="Enable Mondo Hop"
@@ -838,7 +841,7 @@ function ServerHopPanel() {
         title="Server Hop"
         subtitle="Rejoin a fresh server when the current one is empty or below your player threshold."
         icon={<Server size={18} />}
-        actions={<Badge tone={hop.enabled ? 'honey' : 'neutral'}>{hop.enabled ? 'Enabled' : 'Disabled'}</Badge>}
+        actions={<span className={`np-status-text ${hop.enabled ? 'is-honey' : 'is-neutral'}`}>{hop.enabled ? 'Enabled' : 'Disabled'}</span>}
       >
         <Toggle
           label="Enable Server Hop"
@@ -937,7 +940,7 @@ function HotbarPanel() {
       icon={<Keyboard size={18} />}
       actions={
         <div className="np-inline-actions">
-          <Badge tone={hotbar.enabled ? 'honey' : 'neutral'}>{activeCount} / 7 slots active</Badge>
+          <span className="np-meta-text">{activeCount} / 7 slots active</span>
           <Toggle
             hideLabel
             ariaLabel="Enable hotbar scheduler"

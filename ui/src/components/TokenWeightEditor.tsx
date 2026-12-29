@@ -5,7 +5,6 @@ import { PROFILE_KEYS, getBaselineProfile, profilePath, type ProfileKey } from '
 import { usePathValue } from '../lib/store';
 import { useIpc } from '../lib/ipcContext';
 import { useToast } from './Toast';
-import { Badge } from './Badge';
 import { Chip, Select, TextInput } from './controls';
 
 export interface TokenWeightEditorProps {
@@ -138,8 +137,8 @@ export function TokenWeightEditor({ profileKey, compact = false }: TokenWeightEd
                     {meta.highValue ? (
                       <Star size={12} className="np-weight-star" aria-label="High value" />
                     ) : null}
-                    {meta.duped ? <Badge tone="violet">Duped</Badge> : null}
-                    <Badge tone="neutral">{meta.category.replace('_', ' ')}</Badge>
+                    {meta.duped ? <span className="np-weight-tag">Duped</span> : null}
+                    <span className="np-weight-category">{meta.category.replace('_', ' ')}</span>
                     <span className="np-weight-lifespan">{meta.defaultLifespan}s</span>
                   </div>
                   <code className="np-weight-id">{meta.id}</code>

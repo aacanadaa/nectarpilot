@@ -19,7 +19,6 @@ import { usePathValue } from '../lib/store';
 import { useIpc } from '../lib/ipcContext';
 import { useToast } from '../components/Toast';
 import { SafetyBar } from '../components/SafetyBar';
-import { Badge } from '../components/Badge';
 import { GatherTab } from './tabs/GatherTab';
 import { CollectTab } from './tabs/CollectTab';
 import { PlantersTab } from './tabs/PlantersTab';
@@ -261,7 +260,7 @@ export function MainWindow() {
           </span>
           <div className="np-brand-text">
             <span className="np-brand-name">NectarPilot</span>
-            <span className="np-brand-version">v0.3.0 · clean-room</span>
+            <span className="np-brand-version">v0.3.0</span>
           </div>
         </div>
 
@@ -305,17 +304,20 @@ export function MainWindow() {
         <div className="np-sidebar-footer">
           <div className="np-connection-block" data-testid="connection-pill" title={ipcStatus.detail}>
             {ipcStatus.offline ? (
-              <Badge tone="honey" dot>
+              <span className="np-status-text is-honey">
+                <span className="np-status-dot" aria-hidden="true" />
                 Offline Preview (Dry-Run)
-              </Badge>
+              </span>
             ) : ipcStatus.status === 'connecting' ? (
-              <Badge tone="neutral" dot>
+              <span className="np-status-text is-neutral">
+                <span className="np-status-dot" aria-hidden="true" />
                 Connecting…
-              </Badge>
+              </span>
             ) : (
-              <Badge tone="ok" dot>
+              <span className="np-status-text is-ok">
+                <span className="np-status-dot" aria-hidden="true" />
                 Live Loopback IPC
-              </Badge>
+              </span>
             )}
             <span className="np-hint np-connection-detail">{ipcStatus.detail}</span>
           </div>

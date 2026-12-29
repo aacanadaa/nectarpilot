@@ -422,7 +422,7 @@ export function CurveEditor({
           className="np-curve-canvas"
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           role="img"
-          aria-label={`${curveFormula(curve)} — drag the handles or edit parameters below`}
+          aria-label={`${curveFormula(curve)}. Drag the handles or edit parameters below.`}
           onPointerMove={handlePointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
@@ -568,7 +568,7 @@ export function CurveEditor({
         {curve.kind === 'piecewise' ? (
           <p className="np-curve-tip">Drag knots to reshape · double-click the plot to add a knot · arrow keys fine-tune.</p>
         ) : (
-          <p className="np-curve-tip">Drag the amber endpoints to tune the curve, or edit exact values below.</p>
+          <p className="np-curve-tip">Drag endpoints to tune the curve, or edit exact values below.</p>
         )}
       </div>
 

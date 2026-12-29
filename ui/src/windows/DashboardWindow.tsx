@@ -20,7 +20,6 @@ import { usePathValue } from '../lib/store';
 import { useIpc } from '../lib/ipcContext';
 import { useToast } from '../components/Toast';
 import { SafetyBar } from '../components/SafetyBar';
-import { Badge, type BadgeTone } from '../components/Badge';
 import { Toggle } from '../components/Toggle';
 import { ProgressBar } from '../components/controls';
 import { NECTAR_TYPES } from '../lib/planters';
@@ -63,10 +62,10 @@ interface RemoteSession {
 
 type TimerKind = 'planters' | 'bugs' | 'dispensers';
 
-function statusTone(status: string | undefined): BadgeTone {
-  if (status === 'ready') return 'ok';
-  if (status === 'growing') return 'blue';
-  return 'neutral';
+function statusClass(status: string | undefined): string {
+  if (status === 'ready') return 'is-ok';
+  if (status === 'growing') return 'is-blue';
+  return 'is-neutral';
 }
 
 export function DashboardWindow() {
@@ -147,7 +146,10 @@ export function DashboardWindow() {
                 {ready ? 'Ready' : formatDuration(remaining)}
               </span>
               {kind === 'planters' ? (
-                <Badge tone={statusTone(entry.status)}>{entry.status ?? 'idle'}</Badge>
+                <span className={`np-status-text ${statusClass(entry.status)}`}>
+                  <span className="np-status-dot" aria-hidden="true" />
+                  {entry.status ?? 'idle'}
+                </span>
               ) : null}
               <span className="np-dash-timer-actions">
                 {kind !== 'dispensers' ? (
@@ -315,7 +317,7 @@ export function DashboardWindow() {
                       <ProgressBar
                         value={current}
                         max={100}
-                        tone="honey"
+                        color={nectar.color}
                         size="lg"
                         label={`${nectar.label} nectar ${current}% of target ${target}%`}
                       />
@@ -383,7 +385,7 @@ export function DashboardWindow() {
                 <p className="np-card-subtitle">Harvest timers and disconnect watch</p>
               </div>
             </div>
-            <Badge tone="honey">{planters.filter((entry) => (entry.remainingSec ?? 0) <= 0).length} ready</Badge>
+            <span className="np-meta-text">{planters.filter((entry) => (entry.remainingSec ?? 0) <= 0).length} ready</span>
           </header>
           <div className="np-card-body">{renderTimerRows('planters', planters, <Sprout size={14} />)}</div>
         </section>
@@ -399,7 +401,7 @@ export function DashboardWindow() {
                 <p className="np-card-subtitle">Six bug spawn timers</p>
               </div>
             </div>
-            <Badge tone="honey">{bugs.filter((entry) => entry.enabled).length} enabled</Badge>
+            <span className="np-meta-text">{bugs.filter((entry) => entry.enabled).length} enabled</span>
           </header>
           <div className="np-card-body">{renderTimerRows('bugs', bugs, <Bug size={14} />)}</div>
         </section>
@@ -427,10 +429,10 @@ export function DashboardWindow() {
               </span>
               <div>
                 <h2 className="np-card-title">Quests</h2>
-                <p className="np-card-subtitle">Eight quest bears — skip anything you dislike</p>
+                <p className="np-card-subtitle">Eight quest bears with per-bear skip controls</p>
               </div>
             </div>
-            <Badge tone="honey">{quests.filter((entry) => entry.active).length} active</Badge>
+            <span className="np-meta-text">{quests.filter((entry) => entry.active).length} active</span>
           </header>
           <div className="np-card-body">
             <ul className="np-dash-quest-list">
@@ -457,11 +459,11 @@ export function DashboardWindow() {
                     </div>
                     <div className="np-dash-quest-actions">
                       {quest.skipped ? (
-                        <Badge tone="warn">Skipped</Badge>
+                        <span className="np-status-text is-warn">Skipped</span>
                       ) : quest.active ? (
-                        <Badge tone="ok">Active</Badge>
+                        <span className="np-status-text is-ok">Active</span>
                       ) : (
-                        <Badge tone="neutral">Idle</Badge>
+                        <span className="np-status-text is-neutral">Idle</span>
                       )}
                       <button
                         type="button"

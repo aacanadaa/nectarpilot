@@ -13,7 +13,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Card } from '../../components/Card';
-import { Badge } from '../../components/Badge';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { StatTile, Select, EmptyState, NumberInput } from '../../components/controls';
@@ -57,11 +56,11 @@ interface PlanterState {
   nextLootAt?: string;
 }
 
-const STATUS_TONE: Record<TrackStatus, 'ok' | 'honey' | 'blue' | 'neutral'> = {
-  growing: 'blue',
-  ready: 'ok',
-  harvesting: 'honey',
-  empty: 'neutral',
+const STATUS_CLASS: Record<TrackStatus, string> = {
+  growing: 'is-blue',
+  ready: 'is-ok',
+  harvesting: 'is-honey',
+  empty: 'is-neutral',
 };
 
 const STATUS_LABEL: Record<TrackStatus, string> = {
@@ -327,7 +326,10 @@ export function PlantersTab() {
                             {planter?.label ?? track.planter} · {track.cycleMinutes}m cycle
                           </span>
                         </span>
-                        <Badge tone={STATUS_TONE[track.status]}>{STATUS_LABEL[track.status]}</Badge>
+                        <span className={`np-status-text ${STATUS_CLASS[track.status]}`}>
+                          <span className="np-status-dot" aria-hidden="true" />
+                          {STATUS_LABEL[track.status]}
+                        </span>
                       </button>
                       <div className="np-timeline-row-actions">
                         <button
@@ -372,7 +374,7 @@ export function PlantersTab() {
                       {trackEvents.filter((event) => event.kind === 'cycle').map((event) => {
                         const left = (event.startMin / horizon) * 100;
                         const width = Math.max(1.5, ((event.endMin - event.startMin) / horizon) * 100);
-                        const readout = `${fieldName(event.field)} · ${planterById(event.planter)?.label ?? event.planter} — cycle ${Math.round(event.startMin)}–${Math.round(event.endMin)} min`;
+                        const readout = `${fieldName(event.field)} · ${planterById(event.planter)?.label ?? event.planter}, cycle ${Math.round(event.startMin)}-${Math.round(event.endMin)} min`;
                         return (
                           <button
                             key={event.id}
@@ -415,7 +417,7 @@ export function PlantersTab() {
           </div>
         )}
         <p className="np-timeline-readout" aria-live="polite">
-          {hovered ?? (schedule.length === 0 ? 'Schedule is empty — run Preview horizon to solve.' : `${schedule.length} scheduled events across ${tracks.length} tracks.`)}
+          {hovered ?? (schedule.length === 0 ? 'Schedule is empty. Run Preview horizon to solve.' : `${schedule.length} scheduled events across ${tracks.length} tracks.`)}
         </p>
       </Card>
 
@@ -453,7 +455,7 @@ export function PlantersTab() {
                         <span className="np-matrix-field">
                           <span className="np-field-dot" style={{ background: field.color }} aria-hidden="true" />
                           {field.name}
-                          <Badge tone="neutral">T{field.tier}</Badge>
+                          <span className="np-tier-label">T{field.tier}</span>
                         </span>
                       </th>
                       {PLANTERS.map((planter) => {
@@ -466,7 +468,7 @@ export function PlantersTab() {
                               className={`np-matrix-cell${assigned === planter.id ? ' is-assigned' : ''}${isBest ? ' is-best' : ''}`}
                               aria-pressed={assigned === planter.id}
                               aria-label={`${field.name} with ${planter.label}: score ${score}${isBest ? ', best yield' : ''}`}
-                              title={`${planter.label} on ${field.name} — affinity ${score}${isBest ? ' (best)' : ''}`}
+                              title={`${planter.label} on ${field.name}: affinity ${score}${isBest ? ' (best)' : ''}`}
                               onClick={() => {
                                 setPath(`planters.matrix.${field.id}.planter`, planter.id);
                                 setPath('planters.selectedField', field.id);
@@ -538,7 +540,10 @@ export function PlantersTab() {
                 />
               </div>
               <div className="np-form-actions np-span-full">
-                <Badge tone={STATUS_TONE[selectedTrack.status]}>{STATUS_LABEL[selectedTrack.status]}</Badge>
+                <span className={`np-status-text ${STATUS_CLASS[selectedTrack.status]}`}>
+                  <span className="np-status-dot" aria-hidden="true" />
+                  {STATUS_LABEL[selectedTrack.status]}
+                </span>
                 <span className="np-hint">
                   {selectedTrack.status === 'growing'
                     ? `${Math.max(0, selectedTrack.remainingMinutes).toFixed(1)} min remaining`
@@ -578,7 +583,7 @@ export function PlantersTab() {
           title="Loot schedule combos"
           subtitle="Apply a coordinated set of fields, planters, and loot windows across all tracks."
           icon={<CalendarClock size={18} />}
-          actions={<Badge tone="honey">{combos.find((combo) => combo.id === planters.activeCombo)?.name ?? 'Custom'}</Badge>}
+          actions={<span className="np-meta-text np-meta-accent">{combos.find((combo) => combo.id === planters.activeCombo)?.name ?? 'Custom'}</span>}
         >
           <div className="np-combo-list">
             {combos.map((combo) => {
@@ -600,13 +605,15 @@ export function PlantersTab() {
                     </button>
                   </div>
                   <div className="np-combo-meta">
-                    <Badge tone="neutral">{combo.fields.map((id) => fieldName(id)).join(' · ')}</Badge>
-                    <Badge tone="blue">
-                      {combo.planters.map((id) => planterById(id)?.label ?? id).join(' · ')}
-                    </Badge>
-                    <Badge tone="honey">
-                      loot every {combo.lootIntervalMin}m · {combo.cycleMin}m cycle
-                    </Badge>
+                    <span>
+                      <strong>Fields:</strong> {combo.fields.map((id) => fieldName(id)).join(', ')}
+                    </span>
+                    <span>
+                      <strong>Planters:</strong> {combo.planters.map((id) => planterById(id)?.label ?? id).join(', ')}
+                    </span>
+                    <span>
+                      <strong>Cadence:</strong> loot every {combo.lootIntervalMin}m, {combo.cycleMin}m cycle
+                    </span>
                   </div>
                 </div>
               );

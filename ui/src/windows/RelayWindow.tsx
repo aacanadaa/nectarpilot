@@ -18,7 +18,6 @@ import {
 import { usePathValue } from '../lib/store';
 import { useIpc } from '../lib/ipcContext';
 import { useToast } from '../components/Toast';
-import { Badge, type BadgeTone } from '../components/Badge';
 import { Field, Select, TextInput, EmptyState, Kbd } from '../components/controls';
 import { RELAY_ROLES } from '../lib/mockState';
 import { FIELDS, fieldName } from '../lib/planters';
@@ -79,16 +78,16 @@ interface RelayState {
   redirects?: RedirectEntry[];
 }
 
-const STATUS_TONE: Record<string, BadgeTone> = {
-  online: 'ok',
-  idle: 'warn',
-  offline: 'neutral',
+const STATUS_CLASS: Record<string, string> = {
+  online: 'is-ok',
+  idle: 'is-warn',
+  offline: 'is-neutral',
 };
 
-const RELAY_STATUS_TONE: Record<string, BadgeTone> = {
-  stopped: 'neutral',
-  listening: 'honey',
-  connected: 'ok',
+const RELAY_STATUS_CLASS: Record<string, string> = {
+  stopped: 'is-neutral',
+  listening: 'is-honey',
+  connected: 'is-ok',
 };
 
 const POLICY_OPTIONS = [
@@ -100,10 +99,10 @@ const POLICY_OPTIONS = [
 const FIELD_OPTIONS = FIELDS.map((field) => ({ value: field.id, label: field.name }));
 const ROLE_OPTIONS = RELAY_ROLES.map((role) => ({ value: role.id, label: role.label }));
 
-const REDIRECT_TONE: Record<string, BadgeTone> = {
-  applied: 'ok',
-  queued: 'honey',
-  skipped: 'neutral',
+const REDIRECT_CLASS: Record<string, string> = {
+  applied: 'is-ok',
+  queued: 'is-honey',
+  skipped: 'is-neutral',
 };
 
 export function RelayWindow() {
@@ -187,13 +186,15 @@ export function RelayWindow() {
         </div>
         <div className="np-window-header-actions">
           {ipcStatus.offline ? (
-            <Badge tone="honey" dot title={ipcStatus.detail}>
+            <span className="np-status-text is-honey" title={ipcStatus.detail}>
+              <span className="np-status-dot" aria-hidden="true" />
               Offline Preview (Dry-Run)
-            </Badge>
+            </span>
           ) : (
-            <Badge tone="ok" dot>
+            <span className="np-status-text is-ok">
+              <span className="np-status-dot" aria-hidden="true" />
               {ipcStatus.status === 'live' ? 'Live Loopback IPC' : 'Connecting…'}
-            </Badge>
+            </span>
           )}
           <a className="np-btn np-btn-sm" href="./" target="_blank" rel="noopener noreferrer">
             Open Main Window
@@ -223,19 +224,27 @@ export function RelayWindow() {
         </div>
       ) : null}
 
-      <div className="np-relay-status-strip">
-        <Badge tone={RELAY_STATUS_TONE[status] ?? 'neutral'} dot pulse={status === 'listening'}>
-          Relay {status}
-        </Badge>
-        <Badge tone="ok" icon={<Lock size={12} />}>
+      <div className="np-instrument-strip np-relay-status-strip" role="status" aria-label="Relay status summary">
+        <span className="np-instrument-item">
+          <span className={`np-status-text ${RELAY_STATUS_CLASS[status] ?? 'is-neutral'}`}>
+            <span className="np-status-dot" aria-hidden="true" />
+            Relay {status}
+          </span>
+        </span>
+        <span className="np-instrument-item">
+          <Lock size={14} aria-hidden="true" className="np-meta-ok" />
           AEAD · ChaCha20-Poly1305 + HKDF-SHA256
-        </Badge>
-        <Badge tone={allowLan ? 'danger' : 'ok'} icon={<ShieldCheck size={12} />}>
-          {allowLan ? 'LAN enabled — AEAD enforced' : `Loopback only · ${relay.bind ?? '127.0.0.1'}:${relay.port ?? 39123}`}
-        </Badge>
-        <Badge tone="blue" icon={<Users size={12} />}>
+        </span>
+        <span className="np-instrument-item">
+          <ShieldCheck size={14} aria-hidden="true" className={allowLan ? 'np-meta-danger' : 'np-meta-ok'} />
+          <span className={allowLan ? 'np-meta-danger' : undefined}>
+            {allowLan ? 'LAN enabled (AEAD enforced)' : `Loopback only · ${relay.bind ?? '127.0.0.1'}:${relay.port ?? 39123}`}
+          </span>
+        </span>
+        <span className="np-instrument-item">
+          <Users size={14} aria-hidden="true" />
           {onlineCount} online · {members.length}/{maxMembers} members
-        </Badge>
+        </span>
       </div>
 
       <div className="np-relay-grid">
@@ -250,7 +259,7 @@ export function RelayWindow() {
                 <p className="np-card-subtitle">Share the join code over a trusted channel. Rotate it any time.</p>
               </div>
             </div>
-            <Badge tone="neutral">{relay.mode ?? 'local'} mode</Badge>
+            <span className="np-meta-text">{relay.mode ?? 'local'} mode</span>
           </header>
           <div className="np-card-body">
             <div className="np-join-code-box">
@@ -358,7 +367,7 @@ export function RelayWindow() {
                 <p className="np-card-subtitle">Eight coordination roles with allowlisted commands.</p>
               </div>
             </div>
-            <Badge tone="honey">8 roles</Badge>
+            <span className="np-meta-text">8 roles</span>
           </header>
           <div className="np-card-body">
             <div className="np-role-grid">
@@ -368,7 +377,7 @@ export function RelayWindow() {
                   <div key={role.id} className={`np-role-card${assigned > 0 ? ' is-filled' : ''}`}>
                     <div className="np-role-head">
                       <strong>{role.label}</strong>
-                      <Badge tone={assigned > 0 ? 'honey' : 'neutral'}>{assigned}</Badge>
+                      <span className={`np-meta-text${assigned > 0 ? ' np-meta-accent' : ''}`}>{assigned}</span>
                     </div>
                     <p className="np-hint">{role.description}</p>
                   </div>
@@ -389,7 +398,7 @@ export function RelayWindow() {
                 <p className="np-card-subtitle">Assign roles, trust identities, or ban disruptive accounts.</p>
               </div>
             </div>
-            <Badge tone="ok">{members.length} members</Badge>
+            <span className="np-meta-text">{members.length} members</span>
           </header>
           <div className="np-card-body">
             {members.length === 0 ? (
@@ -405,11 +414,12 @@ export function RelayWindow() {
                       <span className="np-member-name">
                         {member.name}
                         {member.trusted ? (
-                          <Badge tone="ok" icon={<ShieldCheck size={11} />}>
+                          <span className="np-status-text is-ok">
+                            <ShieldCheck size={13} aria-hidden="true" />
                             Trusted
-                          </Badge>
+                          </span>
                         ) : (
-                          <Badge tone="neutral">New</Badge>
+                          <span className="np-meta-text">New</span>
                         )}
                       </span>
                       <span className="np-hint">
@@ -421,9 +431,10 @@ export function RelayWindow() {
                             : 'offline'}
                       </span>
                     </div>
-                    <Badge tone={STATUS_TONE[member.status ?? 'offline'] ?? 'neutral'} dot>
+                    <span className={`np-status-text ${STATUS_CLASS[member.status ?? 'offline'] ?? 'is-neutral'}`}>
+                      <span className="np-status-dot" aria-hidden="true" />
                       {member.status ?? 'offline'}
-                    </Badge>
+                    </span>
                     <Select
                       aria-label={`Role for ${member.name}`}
                       value={member.role ?? 'gatherer'}
@@ -474,7 +485,7 @@ export function RelayWindow() {
                 <p className="np-card-subtitle">Joins wait here until you approve, trust, or deny them.</p>
               </div>
             </div>
-            <Badge tone={pending.length > 0 ? 'honey' : 'neutral'}>{pending.length} pending</Badge>
+            <span className={`np-meta-text${pending.length > 0 ? ' np-meta-accent' : ''}`}>{pending.length} pending</span>
           </header>
           <div className="np-card-body">
             {pending.length === 0 ? (
@@ -486,8 +497,9 @@ export function RelayWindow() {
                     <div className="np-pending-main">
                       <span className="np-member-name">
                         {request.name}
-                        <Badge tone="blue">{request.requestedRole ?? 'gatherer'}</Badge>
-                        <Badge tone="neutral">{request.hive ?? 'blue'} hive</Badge>
+                        <span className="np-meta-text">
+                          {request.requestedRole ?? 'gatherer'} · {request.hive ?? 'blue'} hive
+                        </span>
                       </span>
                       <span className="np-hint">
                         {request.note ?? 'Requests to join the squad'} · {timeAgo(request.requestedAt ?? new Date().toISOString())}
@@ -543,7 +555,7 @@ export function RelayWindow() {
                 <p className="np-card-subtitle">Banned identities are rejected at join time.</p>
               </div>
             </div>
-            <Badge tone="neutral">{bans.length} banned</Badge>
+            <span className="np-meta-text">{bans.length} banned</span>
           </header>
           <div className="np-card-body">
             {bans.length === 0 ? (
@@ -578,7 +590,7 @@ export function RelayWindow() {
                 <p className="np-card-subtitle">Coordinate the squad by redirecting all members to a new field.</p>
               </div>
             </div>
-            <Badge tone="honey">{redirects.length} entries</Badge>
+            <span className="np-meta-text">{redirects.length} entries</span>
           </header>
           <div className="np-card-body">
             <form className="np-redirect-form" onSubmit={sendRedirect}>
@@ -641,7 +653,9 @@ export function RelayWindow() {
                         <td>{entry.by}</td>
                         <td>{entry.reason}</td>
                         <td>
-                          <Badge tone={REDIRECT_TONE[entry.status ?? 'queued'] ?? 'neutral'}>{entry.status ?? 'queued'}</Badge>
+                          <span className={`np-status-text ${REDIRECT_CLASS[entry.status ?? 'queued'] ?? 'is-neutral'}`}>
+                            {entry.status ?? 'queued'}
+                          </span>
                         </td>
                       </tr>
                     ))}

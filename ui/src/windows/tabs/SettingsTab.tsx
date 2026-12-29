@@ -27,7 +27,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { Card } from '../../components/Card';
-import { Badge, type BadgeTone } from '../../components/Badge';
+import { Badge } from '../../components/Badge';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { Tabs } from '../../components/Tabs';
@@ -122,10 +122,10 @@ const THEME_OPTIONS = [
 ] as const;
 
 const ACCENTS: { id: string; label: string; color: string }[] = [
-  { id: 'amber', label: 'Amber Honey', color: '#f6b73c' },
-  { id: 'rose', label: 'Rose Nectar', color: '#f07a9a' },
-  { id: 'teal', label: 'Teal Comb', color: '#3ec6b8' },
-  { id: 'violet', label: 'Violet Pollen', color: '#a78bfa' },
+  { id: 'amber', label: 'Wildflower Honey', color: '#e5a123' },
+  { id: 'rose', label: 'Buckwheat Amber', color: '#d97c3e' },
+  { id: 'teal', label: 'Comb Sage', color: '#6fb07f' },
+  { id: 'violet', label: 'Clover Blue', color: '#68a0c4' },
 ];
 
 const MOVEMENT_PROFILES = [
@@ -302,7 +302,12 @@ function MacroPanel() {
         title="Hotkeys & capture mode"
         subtitle="Global hotkeys stay active while the game window is focused."
         icon={<Keyboard size={18} />}
-        actions={<Badge tone="ok" icon={<Lock size={12} />}>Kill switch always armed</Badge>}
+        actions={
+          <span className="np-status-text is-ok">
+            <Lock size={13} aria-hidden="true" />
+            Kill switch always armed
+          </span>
+        }
       >
         <div className="np-hotkey-list">
           {HOTKEY_FIELDS.map((field) => {
@@ -352,11 +357,11 @@ function MacroPanel() {
         icon={<ShieldCheck size={18} />}
         actions={
           dryRun ? (
-            <Badge tone="ok" dot>
+            <Badge tone="ok" icon={<ShieldCheck size={13} />}>
               Dry-Run
             </Badge>
           ) : (
-            <Badge tone="danger" pulse>
+            <Badge tone="danger" className="np-badge-solid-danger">
               LIVE INPUT
             </Badge>
           )
@@ -472,7 +477,7 @@ function MacroPanel() {
         title="Diagnostics"
         subtitle="Logging controls and redacted diagnostic export."
         icon={<FileJson size={18} />}
-        actions={<Badge tone="ok">Secrets redacted</Badge>}
+        actions={<span className="np-status-text is-ok">Secrets redacted</span>}
       >
         <div className="np-form-grid np-form-grid-2">
           <Field label="Log level">
@@ -525,7 +530,7 @@ function MacroPanel() {
           </pre>
         ) : (
           <p className="np-hint">
-            Diagnostics include app version, engine state, settings, and recent logs — Discord tokens, webhook URLs,
+            Diagnostics include app version, engine state, settings, and recent logs. Discord tokens, webhook URLs,
             private server links, and bearer tokens are replaced with <code>[REDACTED]</code>.
           </p>
         )}
@@ -600,7 +605,7 @@ function AppearancePanel() {
   const colorScheme = String(appearance.colorScheme ?? 'amber');
   return (
     <div className="np-grid np-grid-2">
-      <Card title="Theme" subtitle="Dark obsidian or warm light — high contrast in both." icon={<Palette size={18} />}>
+      <Card title="Theme" subtitle="Smoked beeswax dark or sunlit honeycomb light, tuned for AA contrast." icon={<Palette size={18} />}>
         <Field label="Color mode">
           <Segmented
             ariaLabel="Color mode"
@@ -651,7 +656,7 @@ function AppearancePanel() {
           onChange={(value) => setPath('settings.appearance.backgroundOpacity', value)}
         />
       </Card>
-      <Card title="Preview" subtitle="Tokens adapt instantly — no restart required." icon={<Sun size={18} />}>
+      <Card title="Preview" subtitle="Tokens adapt immediately without restarting." icon={<Sun size={18} />}>
         <div className="np-theme-preview">
           <div className="np-theme-preview-head">
             <span className="np-brand-mark np-brand-mark-sm" aria-hidden="true">
@@ -670,16 +675,14 @@ function AppearancePanel() {
               <p className="np-hint">Theme preview · {theme} · accent {colorScheme}</p>
             </div>
           </div>
-          <div className="np-chip-row">
-            <Badge tone="ok" dot>
+          <div className="np-inline-actions">
+            <Badge tone="ok" icon={<ShieldCheck size={13} />}>
               Dry-Run
             </Badge>
-            <Badge tone="honey">67 token classes</Badge>
-            <Badge tone="blue">Loopback IPC</Badge>
             <Badge tone="danger">Kill switch F8</Badge>
           </div>
           <p className="np-preview-text">
-            Warm honey accents on calm slate surfaces keep controls legible without competing with the game window.
+            Raw honey accents on warm beeswax surfaces keep controls legible without competing with the game window.
           </p>
           <div className="np-inline-actions">
             <button type="button" className="np-btn np-btn-primary">
@@ -694,8 +697,8 @@ function AppearancePanel() {
             <span style={{ width: '68%' }} />
           </div>
           <p className="np-hint">
-            System font stack: Inter, Segoe UI, system-ui, sans-serif · monospace for logs. Icons bundled locally via
-            lucide-react; zero external CDN requests; strict CSP.
+            System font stack: Segoe UI Variable Text, Segoe UI, Inter, sans-serif; Cascadia Mono for logs and code.
+            Icons bundled locally via lucide-react with zero external CDN requests.
           </p>
         </div>
       </Card>
@@ -748,7 +751,7 @@ function GamePanel() {
           />
         </Field>
         <div className="np-note-row">
-          <Badge tone="honey">Dry-run default</Badge>
+          <span className="np-status-text is-honey">Dry-run default</span>
           <span className="np-hint">
             Dry-run and kill-switch settings live in <strong>Macro</strong>; routing honours them automatically.
           </span>
@@ -872,7 +875,7 @@ function NetworkingPanel() {
 
   const disableLan = () => {
     setPath('settings.networking.allowLan', false);
-    push('LAN relay disabled — loopback only.', 'success');
+    push('LAN relay disabled. Loopback only.', 'success');
   };
 
   const enableRemote = () => {
@@ -888,12 +891,12 @@ function NetworkingPanel() {
   };
 
   const sortedAudit = [...(audit ?? [])].sort((a, b) => (a.ts < b.ts ? 1 : -1));
-  const auditTone: Record<string, BadgeTone> = {
-    approved: 'warn',
-    denied: 'neutral',
-    ended: 'ok',
-    blocked: 'danger',
-    policy: 'blue',
+  const auditClass: Record<string, string> = {
+    approved: 'is-warn',
+    denied: 'is-neutral',
+    ended: 'is-ok',
+    blocked: 'is-danger',
+    policy: 'is-blue',
   };
 
   return (
@@ -902,7 +905,12 @@ function NetworkingPanel() {
         title="Relay"
         subtitle="Local-first squad transport. Loopback by default; LAN requires explicit opt-in + AEAD."
         icon={<Network size={18} />}
-        actions={<Badge tone="ok" icon={<Lock size={12} />}>Loopback lock</Badge>}
+        actions={
+          <span className="np-status-text is-ok">
+            <Lock size={13} aria-hidden="true" />
+            Loopback lock
+          </span>
+        }
       >
         <Field label="Relay mode">
           <Segmented
@@ -964,7 +972,7 @@ function NetworkingPanel() {
                 setPath('settings.networking.aead', checked);
               }}
             />
-            {allowLan ? <Badge tone="ok">Mandatory on LAN</Badge> : null}
+            {allowLan ? <span className="np-status-text is-ok">Mandatory on LAN</span> : null}
           </div>
         </div>
         <div className="np-form-grid np-form-grid-2">
@@ -1022,13 +1030,10 @@ function NetworkingPanel() {
         subtitle="Off by default. Approval-gated, scoped, audited; protected paths are never remotely writable."
         icon={<ShieldAlert size={18} />}
         actions={
-          remoteEnabled ? (
-            <Badge tone="warn" pulse>
-              Enabled
-            </Badge>
-          ) : (
-            <Badge tone="neutral">Disabled</Badge>
-          )
+          <span className={`np-status-text ${remoteEnabled ? 'is-warn' : 'is-neutral'}`}>
+            <span className="np-status-dot" aria-hidden="true" />
+            {remoteEnabled ? 'Enabled' : 'Disabled'}
+          </span>
         }
       >
         <Toggle
@@ -1043,7 +1048,7 @@ function NetworkingPanel() {
         <div className="np-toggle-stack">
           <Toggle
             label="Require session approval"
-            description="Mandatory — cannot be turned off"
+            description="Mandatory and cannot be turned off"
             checked={Boolean(net.requireSessionApproval !== false)}
             disabled
             onChange={() => push('Session approval is mandatory for remote control.', 'warn')}
@@ -1072,11 +1077,9 @@ function NetworkingPanel() {
         </div>
         <div className="np-protected-box">
           <p className="np-kicker">Blocked remotely (never writable)</p>
-          <div className="np-chip-row">
+          <div className="np-protected-list">
             {['remote.*', 'safety.*', 'relay.allow_lan', 'secret fields', 'audit log'].map((item) => (
-              <Badge key={item} tone="neutral">
-                <Lock size={10} aria-hidden="true" /> {item}
-              </Badge>
+              <code key={item}>{item}</code>
             ))}
           </div>
         </div>
@@ -1086,9 +1089,9 @@ function NetworkingPanel() {
             <ShieldAlert size={16} aria-hidden="true" />
             <div>
               <strong>{remoteSession.guest || 'Guest'}</strong> has{' '}
-              <Badge tone={remoteSession.permission === 'control' ? 'danger' : 'warn'}>
+              <span className={remoteSession.permission === 'control' ? 'np-meta-danger' : 'np-meta-warn'}>
                 {remoteSession.permission ?? 'view'}
-              </Badge>{' '}
+              </span>{' '}
               access{remoteSession.since ? ` since ${formatDateTime(remoteSession.since)}` : ''}.
             </div>
             <button
@@ -1107,7 +1110,7 @@ function NetworkingPanel() {
         subtitle="Approval-gated requests. View grants read-only status; control allows scoped actions only."
         icon={<KeyRound size={18} />}
         className="np-span-full"
-        actions={<Badge tone="honey">{remoteRequests.length} pending</Badge>}
+        actions={<span className="np-meta-text">{remoteRequests.length} pending</span>}
       >
         {!remoteEnabled ? (
           <p className="np-hint np-note-row">
@@ -1123,7 +1126,7 @@ function NetworkingPanel() {
               <div key={request.id} className="np-remote-request">
                 <div className="np-remote-request-info">
                   <strong>{request.guest}</strong>
-                  <Badge tone={request.scope === 'control' ? 'danger' : 'blue'}>{request.scope}</Badge>
+                  <span className={`np-status-text ${request.scope === 'control' ? 'is-danger' : 'is-blue'}`}>{request.scope}</span>
                   <span className="np-hint">
                     {request.ip} · {timeAgo(request.requestedAt)}
                   </span>
@@ -1167,7 +1170,7 @@ function NetworkingPanel() {
               {sortedAudit.slice(0, 12).map((entry) => (
                 <li key={entry.id} className="np-audit-item">
                   <span className="np-audit-time">{formatDateTime(entry.ts)}</span>
-                  <Badge tone={auditTone[entry.action] ?? 'neutral'}>{entry.action}</Badge>
+                  <span className={`np-status-text ${auditClass[entry.action] ?? 'is-neutral'}`}>{entry.action}</span>
                   <span className="np-audit-detail">{entry.detail}</span>
                   <span className="np-audit-actor">{entry.actor}</span>
                 </li>
@@ -1348,7 +1351,7 @@ function PresetsPanel() {
     <div className="np-tab-content">
       <Card
         title="Presets"
-        subtitle="Configuration snapshots. Exports are always sanitized — Discord tokens, webhook URLs, private server links, and bearer tokens are redacted."
+        subtitle="Configuration snapshots. Exports are always sanitized so Discord tokens, webhook URLs, private server links, and bearer tokens are redacted."
         icon={<Package size={18} />}
         actions={
           <div className="np-inline-actions">
@@ -1385,7 +1388,7 @@ function PresetsPanel() {
                 <div className="np-preset-main">
                   <div className="np-preset-head">
                     <strong>{preset.name ?? name}</strong>
-                    {isActive ? <Badge tone="honey">Active</Badge> : null}
+                    {isActive ? <span className="np-status-text is-honey">Active</span> : null}
                     {preset.updatedAt ? (
                       <span className="np-hint">updated {formatDateTime(preset.updatedAt)}</span>
                     ) : null}
@@ -1441,9 +1444,10 @@ function PresetsPanel() {
           })}
         </div>
         <div className="np-note-row">
-          <Badge tone="ok" icon={<ShieldCheck size={12} />}>
+          <span className="np-status-text is-ok">
+            <ShieldCheck size={13} aria-hidden="true" />
             Sanitized import / export
-          </Badge>
+          </span>
           <span className="np-hint">
             Active preset also applies live settings for gather, collect, tools, appearance, game, networking, and
             hotkeys when activated.
@@ -1606,12 +1610,13 @@ function AboutPanel() {
           </span>
           <div>
             <h3 className="np-about-title">NectarPilot</h3>
-            <p className="np-hint">Version 0.3.0 · Wave 3 UI</p>
-            <div className="np-chip-row">
-              <Badge tone="honey">MIT License</Badge>
-              <Badge tone={status.offline ? 'honey' : 'ok'}>{status.offline ? 'Offline Preview' : 'Loopback IPC'}</Badge>
-              <Badge tone="neutral">React 19 · TypeScript · Vite</Badge>
-            </div>
+            <p className="np-hint">Version 0.3.0 · Clean-room MIT</p>
+            <p className="np-meta-text" style={{ marginTop: 4 }}>
+              <span className={`np-status-text ${status.offline ? 'is-honey' : 'is-ok'}`}>
+                <span className="np-status-dot" aria-hidden="true" />
+                {status.offline ? 'Offline Preview' : 'Loopback IPC'}
+              </span>
+            </p>
           </div>
         </div>
         <p className="np-preview-text">
@@ -1633,7 +1638,7 @@ function AboutPanel() {
           </div>
           <div>
             <span className="np-kicker">Fonts</span>
-            <span>Inter, &quot;Segoe UI&quot;, system-ui, -apple-system, sans-serif · monospace for logs and code.</span>
+            <span>Segoe UI Variable Text, Segoe UI, Inter, sans-serif; Cascadia Mono for logs and code.</span>
           </div>
         </div>
         <div className="np-about-links">
@@ -1671,8 +1676,8 @@ function AboutPanel() {
           </p>
         </div>
         <p className="np-hint">
-          <FileJson size={12} aria-hidden="true" /> Wave 4 note: wrap this build in the Tauri v2 shell and serve{' '}
-          <code>ui/dist</code> through the loopback IPC static handler with the contract CSP header.
+          <FileJson size={12} aria-hidden="true" /> Local architecture: this React 19, TypeScript, and Vite interface
+          is served from the loopback IPC handler inside the Tauri v2 desktop shell with a strict CSP header.
         </p>
       </Card>
     </div>

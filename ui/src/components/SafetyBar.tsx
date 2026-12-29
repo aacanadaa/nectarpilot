@@ -92,7 +92,7 @@ export function SafetyBar() {
           ) : (
             <Badge
               tone="danger"
-              pulse
+              className="np-badge-solid-danger"
               icon={<ShieldAlert size={13} />}
               title="Live input is unlocked. Input will be sent to the game window."
             >
@@ -101,17 +101,16 @@ export function SafetyBar() {
           )}
         </span>
 
-        <Badge
-          tone={running ? 'honey' : paused ? 'warn' : killSwitch ? 'danger' : 'neutral'}
-          dot
-          pulse={running}
+        <span
+          className={`np-status-text ${running ? 'is-honey' : paused ? 'is-warn' : killSwitch ? 'is-danger' : 'is-neutral'}`}
           title="Engine state"
         >
+          <span className="np-status-dot" aria-hidden="true" />
           <span data-testid="engine-status">{STATUS_LABEL[engineStatus] ?? engineStatus}</span>
-        </Badge>
+        </span>
 
         {killSwitch ? (
-          <Badge tone="danger" pulse icon={<Zap size={13} />}>
+          <Badge tone="danger" className="np-badge-solid-danger" icon={<Zap size={13} />}>
             Kill switch latched
           </Badge>
         ) : null}

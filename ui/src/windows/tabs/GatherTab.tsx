@@ -11,7 +11,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { Card } from '../../components/Card';
-import { Badge } from '../../components/Badge';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { Tabs } from '../../components/Tabs';
@@ -68,11 +67,11 @@ const SPRINKLER_OPTIONS = [
   { value: 'petal', label: 'Petal sprinkler' },
 ];
 
-const PROFILE_HIVE_TONE: Record<string, 'blue' | 'red' | 'honey' | 'neutral'> = {
-  blue: 'blue',
-  red: 'red',
-  mixed: 'honey',
-  all: 'neutral',
+const PROFILE_HIVE_CLASS: Record<string, string> = {
+  blue: 'is-blue',
+  red: 'is-red',
+  mixed: 'is-honey',
+  all: 'is-neutral',
 };
 
 interface GatherSettings {
@@ -197,9 +196,10 @@ export function GatherTab() {
           subtitle="Choose the active field and gather pattern. Lua sandbox budgets are enforced by the engine."
           icon={<Flower2 size={18} />}
           actions={
-            <Badge tone={patternKind === 'lua' ? 'honey' : 'blue'} icon={<Layers size={12} />}>
-              {patternKind.toUpperCase()}
-            </Badge>
+            <span className="np-meta-text">
+              <Layers size={14} aria-hidden="true" />
+              {patternKind === 'lua' ? 'Lua' : patternKind.toUpperCase()}
+            </span>
           }
         >
           <div className="np-field-selector" role="group" aria-label="Select gather field">
@@ -243,7 +243,12 @@ export function GatherTab() {
                 <strong>{fieldMeta?.name ?? fieldName(selectedField)}</strong>
                 <span className="np-dim">·</span>
                 <span>{patternMeta?.label ?? selectedPattern}</span>
-                {patternMeta ? <Badge tone={patternMeta.kind === 'lua' ? 'honey' : 'blue'}>{patternMeta.kind}</Badge> : null}
+                {patternMeta ? (
+                  <>
+                    <span className="np-dim">·</span>
+                    <span className="np-meta-text">{patternMeta.kind === 'lua' ? 'Lua' : 'YAML'}</span>
+                  </>
+                ) : null}
               </p>
               <p className="np-hint">{patternMeta?.description ?? 'Pattern metadata unavailable.'}</p>
             </div>
@@ -273,7 +278,8 @@ export function GatherTab() {
             })}
           </div>
           <div className="np-note-row">
-            <Badge tone="honey">{Object.values(boosts ?? {}).filter(Boolean).length} active</Badge>
+            <span className="np-meta-text np-meta-accent">{Object.values(boosts ?? {}).filter(Boolean).length} active</span>
+            <span className="np-dim">·</span>
             <span className="np-hint">Boost curves are tuned in Profile Studio.</span>
           </div>
         </Card>
@@ -493,9 +499,9 @@ export function GatherTab() {
               >
                 <span className="np-profile-card-top">
                   <span className="np-profile-name">{key}</span>
-                  <Badge tone={PROFILE_HIVE_TONE[profile?.hive ?? 'all'] ?? 'neutral'}>
+                  <span className={`np-status-text ${PROFILE_HIVE_CLASS[profile?.hive ?? 'all'] ?? 'is-neutral'}`}>
                     {profile?.hive ?? 'all'}
-                  </Badge>
+                  </span>
                 </span>
                 <span className="np-profile-mode">{profile?.mode ?? 'balanced'}</span>
                 <span className="np-profile-notes">{profile?.notes ?? getBaselineProfile(key).notes}</span>
@@ -516,22 +522,14 @@ export function GatherTab() {
             </div>
             <div className="np-profile-detail-item">
               <span className="np-kicker">Patterns</span>
-              <span className="np-chip-row">
-                {(activeProfile.patterns ?? []).map((pattern) => (
-                  <Badge key={pattern} tone="honey">
-                    {pattern}
-                  </Badge>
-                ))}
+              <span className="np-hint">
+                {(activeProfile.patterns ?? []).join(' · ')}
               </span>
             </div>
             <div className="np-profile-detail-item">
               <span className="np-kicker">Action rules</span>
-              <span className="np-chip-row">
-                {(activeProfile.action_rules ?? []).map((rule, index) => (
-                  <Badge key={`${rule.label}-${index}`} tone="neutral" title={rule.detail}>
-                    {rule.label}
-                  </Badge>
-                ))}
+              <span className="np-hint">
+                {(activeProfile.action_rules ?? []).map((rule) => rule.label).join(' · ')}
               </span>
             </div>
           </div>
@@ -541,7 +539,7 @@ export function GatherTab() {
           <div className="np-ai-weights">
             <div className="np-subsection-head">
               <h3 className="np-subsection-title">Token weights</h3>
-              <Badge tone="honey">{TOKEN_CLASSES.length} classes</Badge>
+              <span className="np-meta-text">{TOKEN_CLASSES.length} classes</span>
             </div>
             <TokenWeightEditor profileKey={profileKey} />
           </div>
@@ -609,7 +607,6 @@ function ScoreExplainer({
         <h3 className="np-subsection-title">
           <Calculator size={15} aria-hidden="true" /> Live score explainer
         </h3>
-        <Badge tone="honey">weighted picker</Badge>
       </div>
       <p className="np-hint">
         Every candidate token is scored deterministically. The highest score wins the next movement target for{' '}
@@ -685,9 +682,9 @@ function ScoreExplainer({
           </p>
         </div>
         <div className="np-score-delta">
-          <Badge tone={finalScore >= baseWeight ? 'ok' : 'warn'}>
+          <span className={`np-meta-text ${finalScore >= baseWeight ? 'np-meta-ok' : 'np-meta-warn'}`}>
             {formatSigned(finalScore - baseWeight)} vs base
-          </Badge>
+          </span>
           <span className="np-hint">Higher score = higher priority</span>
         </div>
       </div>
@@ -712,7 +709,7 @@ function ScoreExplainer({
       </div>
       <div className="np-score-footer">
         <span className="np-hint">
-          Tip: adjust weights in the list to the left — the explainer updates live from the store path.
+          Adjust weights on the left to update the score breakdown live.
         </span>
         <NumberInput
           ariaLabel="Token age seconds"

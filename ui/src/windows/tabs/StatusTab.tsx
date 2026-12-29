@@ -18,11 +18,10 @@ import {
   Sprout,
 } from 'lucide-react';
 import { Card } from '../../components/Card';
-import { Badge } from '../../components/Badge';
 import { Toggle } from '../../components/Toggle';
 import { LineChart, type LineSeries } from '../../components/LineChart';
 import { BarChart } from '../../components/BarChart';
-import { StatTile, Field, Select, TextInput, Chip } from '../../components/controls';
+import { StatTile, Field, Segmented, Select, TextInput } from '../../components/controls';
 import { usePathValue } from '../../lib/store';
 import { useIpc } from '../../lib/ipcContext';
 import { useToast } from '../../components/Toast';
@@ -97,12 +96,12 @@ const REPORT_THEMES = [
   { value: 'compact', label: 'Compact' },
 ];
 
-const LEVEL_FILTERS: { id: LevelFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'info', label: 'Info' },
-  { id: 'warn', label: 'Warn' },
-  { id: 'error', label: 'Error' },
-  { id: 'debug', label: 'Debug' },
+const LEVEL_FILTERS: { value: LevelFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'info', label: 'Info' },
+  { value: 'warn', label: 'Warn' },
+  { value: 'error', label: 'Error' },
+  { value: 'debug', label: 'Debug' },
 ];
 
 export function StatusTab() {
@@ -184,7 +183,7 @@ export function StatusTab() {
       const result = await rpc<{ markdown?: string }>('Control', 'TriggerReportPreview');
       const markdown = typeof result?.markdown === 'string' ? result.markdown : buildLocalPreview();
       setPreview(redactText(markdown));
-      push('Sanitized report preview generated — nothing was sent.', 'success');
+      push('Sanitized report preview generated (nothing was sent).', 'success');
     } catch (error) {
       setPreview(buildLocalPreview());
       push(error instanceof Error ? error.message : 'Could not generate preview', 'error');
@@ -301,9 +300,9 @@ export function StatusTab() {
         icon={<FileText size={18} />}
         actions={
           <div className="np-inline-actions">
-            <Badge tone="neutral">
+            <span className="np-meta-text">
               {filteredLogs.length} of {Array.isArray(logs) ? logs.length : 0} lines
-            </Badge>
+            </span>
             <button type="button" className="np-btn np-btn-sm" onClick={copyLogs}>
               <Copy size={13} aria-hidden="true" />
               Copy logs
@@ -312,16 +311,12 @@ export function StatusTab() {
         }
       >
         <div className="np-log-toolbar">
-          <div className="np-log-filters" role="group" aria-label="Filter log level">
-            {LEVEL_FILTERS.map((filter) => (
-              <Chip
-                key={filter.id}
-                label={filter.label}
-                active={levelFilter === filter.id}
-                onClick={() => setLevelFilter(filter.id)}
-              />
-            ))}
-          </div>
+          <Segmented
+            ariaLabel="Filter log level"
+            options={LEVEL_FILTERS}
+            value={levelFilter}
+            onChange={setLevelFilter}
+          />
           <div className="np-search-box">
             <Search size={15} aria-hidden="true" className="np-search-icon" />
             <TextInput
@@ -358,9 +353,10 @@ export function StatusTab() {
         subtitle="Opt-in hourly reports. Disabled by default; secrets are always redacted from exports and previews."
         icon={<MessageSquare size={18} />}
         actions={
-          <Badge tone={discord.enabled ? 'honey' : 'neutral'} dot>
+          <span className={`np-status-text ${discord.enabled ? 'is-honey' : 'is-neutral'}`}>
+            <span className="np-status-dot" aria-hidden="true" />
             {discord.enabled ? 'Enabled (opt-in)' : 'Disabled'}
-          </Badge>
+          </span>
         }
       >
         <div className="np-grid np-grid-2 np-webhook-grid">
@@ -439,14 +435,14 @@ export function StatusTab() {
             </div>
             {webhookConfigured ? (
               <p className="np-hint">
-                <Badge tone="warn">Webhook configured</Badge> The URL is masked everywhere and redacted from exports.
+                <strong className="np-meta-warn">Webhook configured.</strong> The URL is masked everywhere and redacted from exports.
               </p>
             ) : null}
           </div>
           <div className="np-report-preview">
             <div className="np-subsection-head">
               <h3 className="np-subsection-title">Sanitized report preview</h3>
-              <Badge tone="ok">Secrets redacted</Badge>
+              <span className="np-status-text is-ok">Secrets redacted</span>
             </div>
             <pre className="np-code-block np-report-pre" data-testid="report-preview">
               {preview ?? buildLocalPreview()}

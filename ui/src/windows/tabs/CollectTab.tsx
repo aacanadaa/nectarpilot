@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import { Card } from '../../components/Card';
-import { Badge } from '../../components/Badge';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { Chip, Field, Kbd, Segmented, TextInput } from '../../components/controls';
@@ -154,9 +153,11 @@ export function CollectTab() {
           title="Dispensers"
           subtitle="Collect free dispenser items when their cooldown expires."
           icon={<Gift size={18} />}
-          actions={<Badge tone={dispensers.fruits || dispensers.passes || dispensers.beesmas ? 'honey' : 'neutral'}>
-            {[dispensers.fruits, dispensers.passes, dispensers.beesmas].filter(Boolean).length} of 3 on
-          </Badge>}
+          actions={
+            <span className="np-meta-text">
+              {[dispensers.fruits, dispensers.passes, dispensers.beesmas].filter(Boolean).length} of 3 on
+            </span>
+          }
         >
           <div className="np-toggle-stack">
             <Toggle
@@ -207,7 +208,7 @@ export function CollectTab() {
           title="Memory Match"
           subtitle="Auto-play Memory Match with configurable loot priority."
           icon={<Puzzle size={18} />}
-          actions={<Badge tone={memory.enabled ? 'honey' : 'neutral'}>{memory.mode ?? 'basic'}</Badge>}
+          actions={<span className="np-meta-text">{memory.mode ?? 'basic'}</span>}
         >
           <Toggle
             label="Enable Memory Match"
@@ -279,7 +280,7 @@ export function CollectTab() {
           subtitle="Hunt the six field bugs and choose which loot groups to collect."
           icon={<Bug size={18} />}
           className="np-span-full"
-          actions={<Badge tone={enabledBugs > 0 ? 'honey' : 'neutral'}>{enabledBugs} of 6 bugs</Badge>}
+          actions={<span className="np-meta-text">{enabledBugs} of 6 bugs</span>}
         >
           <div className="np-field-block">
             <p className="np-kicker">Enabled loot groups</p>
@@ -333,7 +334,7 @@ export function CollectTab() {
           subtitle="Auto turn-in and skip lists for the eight quest bears."
           icon={<ScrollText size={18} />}
           className="np-span-full"
-          actions={<Badge tone={quests.autoTurnIn !== false ? 'honey' : 'neutral'}>{enabledBears} of 8 enabled</Badge>}
+          actions={<span className="np-meta-text">{enabledBears} of 8 enabled</span>}
         >
           <div className="np-form-grid np-form-grid-2 np-quest-globals">
             <Toggle
@@ -365,9 +366,11 @@ export function CollectTab() {
                       onChange={(checked) => setPath(`settings.collect.quests.bears.${bear.id}.enabled`, checked)}
                     />
                     {row ? (
-                      <Badge tone={row.active ? 'ok' : row.skipped ? 'warn' : 'neutral'}>
-                        {row.skipped ? 'Skipped' : `${row.progress}/${row.total}`}
-                      </Badge>
+                      <div className="np-quest-meta-row">
+                        <span className={`np-status-text ${row.active ? 'is-ok' : row.skipped ? 'is-warn' : 'is-neutral'}`}>
+                          {row.skipped ? 'Skipped' : `${row.progress}/${row.total}`}
+                        </span>
+                      </div>
                     ) : null}
                   </div>
                   <SkipListEditor bearId={bear.id} skips={config.skips ?? []} />

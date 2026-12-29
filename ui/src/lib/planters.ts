@@ -10,11 +10,11 @@ export interface NectarMeta {
 }
 
 export const NECTAR_TYPES: readonly NectarMeta[] = [
-  { id: 'comforting', label: 'Comforting', color: '#ff9f6b', description: 'Planter growth and honey conversion' },
-  { id: 'motivating', label: 'Motivating', color: '#ffc857', description: 'Bee movement speed and gather pace' },
-  { id: 'refreshing', label: 'Refreshing', color: '#5ec8f2', description: 'Energy and pollen refresh' },
-  { id: 'satisfying', label: 'Satisfying', color: '#7ed88f', description: 'Honey from tokens and loot' },
-  { id: 'invigorating', label: 'Invigorating', color: '#b58cff', description: 'Attack and ability uptime' },
+  { id: 'comforting', label: 'Comforting', color: '#d98245', description: 'Planter growth and honey conversion' },
+  { id: 'motivating', label: 'Motivating', color: '#e5a123', description: 'Bee movement speed and gather pace' },
+  { id: 'refreshing', label: 'Refreshing', color: '#5d9cc0', description: 'Energy and pollen refresh' },
+  { id: 'satisfying', label: 'Satisfying', color: '#6ca879', description: 'Honey from tokens and loot' },
+  { id: 'invigorating', label: 'Invigorating', color: '#9f7eb8', description: 'Attack and ability uptime' },
 ];
 
 export const NECTAR_IDS: readonly NectarId[] = NECTAR_TYPES.map((n) => n.id);
@@ -28,21 +28,21 @@ export interface FieldMeta {
 
 /** 15 clean-room fields used across Gather, Planters, and redirects. */
 export const FIELDS: readonly FieldMeta[] = [
-  { id: 'sunflower', name: 'Sunflower', color: '#ffd24a', tier: 1 },
-  { id: 'dandelion', name: 'Dandelion', color: '#f4e07a', tier: 1 },
-  { id: 'mushroom', name: 'Mushroom', color: '#d98b6a', tier: 1 },
-  { id: 'blue_flower', name: 'Blue Flower', color: '#5ea9ff', tier: 1 },
-  { id: 'clover', name: 'Clover', color: '#58c98a', tier: 2 },
-  { id: 'strawberry', name: 'Strawberry', color: '#ff7d7d', tier: 2 },
-  { id: 'spider', name: 'Spider', color: '#b7a6ff', tier: 2 },
-  { id: 'bamboo', name: 'Bamboo', color: '#8fd36b', tier: 2 },
-  { id: 'pineapple', name: 'Pineapple', color: '#ffc04d', tier: 2 },
-  { id: 'cactus', name: 'Cactus', color: '#79c98f', tier: 3 },
-  { id: 'pumpkin', name: 'Pumpkin', color: '#ff9b52', tier: 3 },
-  { id: 'rose', name: 'Rose', color: '#ff6f9c', tier: 3 },
-  { id: 'pine_tree', name: 'Pine Tree', color: '#4fb38a', tier: 3 },
-  { id: 'coconut', name: 'Coconut', color: '#c9a678', tier: 3 },
-  { id: 'pepper', name: 'Pepper', color: '#ff5d5d', tier: 3 },
+  { id: 'sunflower', name: 'Sunflower', color: '#e5b038', tier: 1 },
+  { id: 'dandelion', name: 'Dandelion', color: '#d9c56b', tier: 1 },
+  { id: 'mushroom', name: 'Mushroom', color: '#c47b5c', tier: 1 },
+  { id: 'blue_flower', name: 'Blue Flower', color: '#68a0c4', tier: 1 },
+  { id: 'clover', name: 'Clover', color: '#6ca879', tier: 2 },
+  { id: 'strawberry', name: 'Strawberry', color: '#d47062', tier: 2 },
+  { id: 'spider', name: 'Spider', color: '#9f8ab8', tier: 2 },
+  { id: 'bamboo', name: 'Bamboo', color: '#8ab867', tier: 2 },
+  { id: 'pineapple', name: 'Pineapple', color: '#de9f3e', tier: 2 },
+  { id: 'cactus', name: 'Cactus', color: '#6ea882', tier: 3 },
+  { id: 'pumpkin', name: 'Pumpkin', color: '#d98245', tier: 3 },
+  { id: 'rose', name: 'Rose', color: '#cc6e82', tier: 3 },
+  { id: 'pine_tree', name: 'Pine Tree', color: '#4f997a', tier: 3 },
+  { id: 'coconut', name: 'Coconut', color: '#bda078', tier: 3 },
+  { id: 'pepper', name: 'Pepper', color: '#c95c4b', tier: 3 },
 ];
 
 export const FIELD_IDS: readonly string[] = FIELDS.map((f) => f.id);
@@ -63,12 +63,12 @@ export interface PlanterMeta {
 }
 
 export const PLANTERS: readonly PlanterMeta[] = [
-  { id: 'clay', label: 'Clay', color: '#c98b64', note: 'Short, reliable cycles' },
-  { id: 'candy', label: 'Candy', color: '#ff8fc7', note: 'Sweet loot bonus' },
-  { id: 'hydro', label: 'Hydro', color: '#5ec8f2', note: 'Long nectar cycles' },
-  { id: 'paper', label: 'Paper', color: '#e6dcc3', note: 'Fast eco turnaround' },
-  { id: 'plastic', label: 'Plastic', color: '#f2c14e', note: 'Balanced loot yield' },
-  { id: 'petal', label: 'Petal', color: '#ff9f6b', note: 'High nectar affinity' },
+  { id: 'clay', label: 'Clay', color: '#d49a74', note: 'Short, reliable cycles' },
+  { id: 'candy', label: 'Candy', color: '#de9ab5', note: 'Sweet loot bonus' },
+  { id: 'hydro', label: 'Hydro', color: '#7db8d6', note: 'Long nectar cycles' },
+  { id: 'paper', label: 'Paper', color: '#dfd3b8', note: 'Fast eco turnaround' },
+  { id: 'plastic', label: 'Plastic', color: '#e5b038', note: 'Balanced loot yield' },
+  { id: 'petal', label: 'Petal', color: '#e09666', note: 'High nectar affinity' },
 ];
 
 export const PLANTER_IDS: readonly string[] = PLANTERS.map((p) => p.id);

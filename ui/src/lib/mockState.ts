@@ -814,13 +814,13 @@ export function createMockState(now: number = Date.now()): Record<string, unknow
   const analytics = {
     nectarSeries,
     tokenCounts: [
-      { label: 'Standard', value: 1_420, color: '#f6b73c' },
-      { label: 'Buff', value: 960, color: '#ff9f6b' },
-      { label: 'Mark', value: 540, color: '#b58cff' },
-      { label: 'Blue', value: 620, color: '#5ea9ff' },
-      { label: 'Red', value: 480, color: '#ff6b6b' },
-      { label: 'Field FX', value: 420, color: '#58c98a' },
-      { label: 'Special', value: 380, color: '#f2c14e' },
+      { label: 'Standard', value: 1_420, color: '#e5a123' },
+      { label: 'Buff', value: 960, color: '#d98245' },
+      { label: 'Mark', value: 540, color: '#9f7eb8' },
+      { label: 'Blue', value: 620, color: '#5d9cc0' },
+      { label: 'Red', value: 480, color: '#d4624d' },
+      { label: 'Field FX', value: 420, color: '#6ca879' },
+      { label: 'Special', value: 380, color: '#c79a4b' },
     ],
     fieldTime: [
       { field: 'sunflower', minutes: 42 },
