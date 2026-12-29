@@ -1595,7 +1595,20 @@ mod ort_runtime {
                         path.display()
                     )
                 })?,
-                None => ort::environment::init(),
+                None => {
+                    let default_lib = if cfg!(windows) {
+                        "onnxruntime.dll"
+                    } else if cfg!(target_os = "macos") {
+                        "libonnxruntime.dylib"
+                    } else {
+                        "libonnxruntime.so"
+                    };
+                    ort::init_from(default_lib).map_err(|err| {
+                        format!(
+                            "failed to load ONNX Runtime from '{default_lib}': {err}"
+                        )
+                    })?
+                }
             };
             builder
                 .with_name("NectarPilot")
@@ -1712,7 +1725,7 @@ mod ort_runtime {
                     .map_err(ort_err)?;
                 values.push(tensor);
             }
-            for (input, value) in inputs.iter().zip(values.into_iter()) {
+            for (input, value) in inputs.iter().zip(values) {
                 named_inputs.push((input.name.clone(), value.into()));
             }
             let outputs =
