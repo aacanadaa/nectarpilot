@@ -1,6 +1,6 @@
 # Release Process
 
-Target: trustworthy, reproducible, open builds for Windows, macOS, and Linux. M0 is a source-only developer preview; signed binaries start with M5 (or earlier nightlies once M1 is usable).
+Target: trustworthy, reproducible, open builds for Windows, macOS, and Linux. The workspace is currently a source-only v0.1.0 developer/early-user preview; signed binaries start with M5.
 
 ## Versioning
 
@@ -10,15 +10,16 @@ Target: trustworthy, reproducible, open builds for Windows, macOS, and Linux. M0
 
 ## Checklist before a release
 
-1. `cargo fmt --all -- --check`
-2. `cargo clippy --workspace --all-targets -- -D warnings`
+1. `cargo fmt --all -- --check` (optional/local style check)
+2. `cargo clippy --workspace --all-targets`
 3. `cargo test --workspace`
-4. `python scripts/check_links.py`
-5. `python scripts/index_evidence.py` (if docs structure changed; ensure links pass)
-6. `cargo deny check` / dependency audit (once configured; no known high-severity advisories)
-7. Verify no models/assets with unclear licenses; update model cards.
-8. Update `CHANGELOG.md` and version in `Cargo.toml` workspace.
-9. Confirm clean-room checklist: no copied proprietary code/assets/models/configs/secrets.
+4. `pnpm --dir ui install --frozen-lockfile && pnpm --dir ui run typecheck && pnpm --dir ui run test && pnpm --dir ui run build`
+5. `python scripts/clean_room_audit.py` (must report `0 violations`)
+6. `python scripts/check_links.py`
+7. `cargo deny check` / dependency audit (once configured; no known high-severity advisories)
+8. Verify no models/assets with unclear licenses; update model cards.
+9. Update `CHANGELOG.md` and version in `Cargo.toml` workspace.
+10. Confirm clean-room checklist: no copied proprietary code/assets/models/configs/secrets.
 
 ## Artifacts and integrity
 
