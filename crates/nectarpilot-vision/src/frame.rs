@@ -71,6 +71,18 @@ impl RgbFrame {
         &self.data
     }
 
+    /// Decompose into `(width, height, rgb_bytes)` so buffer pools can recycle
+    /// the backing allocation without copying.
+    pub fn into_rgb(self) -> (u32, u32, Vec<u8>) {
+        (self.width, self.height, self.data)
+    }
+
+    /// Build a frame from owned RGB bytes, reusing the allocation directly.
+    /// Same validation as [`RgbFrame::from_rgb`].
+    pub fn from_rgb_vec(width: u32, height: u32, data: Vec<u8>) -> Result<Self, VisionError> {
+        Self::from_rgb(width, height, data)
+    }
+
     /// Returns black for out-of-bounds coordinates.
     pub fn pixel(&self, x: u32, y: u32) -> [u8; 3] {
         if x >= self.width || y >= self.height {
