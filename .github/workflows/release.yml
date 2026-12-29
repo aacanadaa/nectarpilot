@@ -1,0 +1,225 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows desktop, installers, CLI & portable ZIP
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Determine release tag
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Build UI bundle for Tauri embedding
+        run: |
+          pnpm --dir ui install --frozen-lockfile
+          pnpm --dir ui run build
+
+      - name: Build CLI release binary
+        run: cargo build -p nectarpilot-cli --release
+
+      - name: Build Tauri v2 desktop binary and installers (NSIS + MSI)
+        working-directory: crates/nectarpilot-desktop
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis,msi
+
+      - name: Stage Windows release artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $stage = New-Item -ItemType Directory -Path "release-artifacts" -Force
+
+          Copy-Item "target/release/nectarpilot-desktop.exe" "$($stage.FullName)/NectarPilot-$tag-windows-x86_64-desktop.exe"
+          Copy-Item "target/release/nectarpilot.exe" "$($stage.FullName)/NectarPilot-$tag-windows-x86_64-cli.exe"
+
+          Get-ChildItem "target/release/bundle/nsis" -Filter "*.exe" -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item $_.FullName "$($stage.FullName)/NectarPilot-$tag-windows-x86_64-setup.exe"
+          }
+          Get-ChildItem "target/release/bundle/msi" -Filter "*.msi" -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item $_.FullName "$($stage.FullName)/NectarPilot-$tag-windows-x86_64.msi"
+          }
+
+          $portable = New-Item -ItemType Directory -Path "portable-stage/NectarPilot-$tag" -Force
+          Copy-Item "target/release/nectarpilot-desktop.exe" "$($portable.FullName)/"
+          Copy-Item "target/release/nectarpilot.exe" "$($portable.FullName)/"
+          Copy-Item "config" "$($portable.FullName)/config" -Recurse
+          New-Item -ItemType Directory -Path "$($portable.FullName)/models" -Force | Out-Null
+          Copy-Item "models/README.md" "$($portable.FullName)/models/README.md"
+          Copy-Item "README.md", "LICENSE", "DISCLAIMER.md" "$($portable.FullName)/"
+          Compress-Archive -Path "$($portable.FullName)/*" -DestinationPath "$($stage.FullName)/NectarPilot-$tag-windows-x86_64-portable.zip" -Force
+
+          Get-ChildItem $stage.FullName | Format-Table Name, Length -AutoSize
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  build-linux:
+    name: Build Linux x86_64 CLI tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build CLI release binary
+        run: cargo build -p nectarpilot-cli --release
+
+      - name: Stage Linux CLI tarball
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          mkdir -p "release-artifacts" "linux-stage/NectarPilot-$TAG/models"
+          cp target/release/nectarpilot "linux-stage/NectarPilot-$TAG/"
+          cp -r config "linux-stage/NectarPilot-$TAG/config"
+          cp models/README.md "linux-stage/NectarPilot-$TAG/models/README.md"
+          cp README.md LICENSE DISCLAIMER.md "linux-stage/NectarPilot-$TAG/"
+          tar -czf "release-artifacts/NectarPilot-$TAG-linux-x86_64-cli.tar.gz" -C linux-stage "NectarPilot-$TAG"
+          ls -lh release-artifacts/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-artifacts
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release with SHA256SUMS
+    runs-on: ubuntu-latest
+    needs: [build-windows, build-linux]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-artifacts
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-artifacts
+          path: dist
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Write release notes
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          cat <<EOF > release-notes.md
+          # NectarPilot ${TAG} (Community Preview)
+
+          Clean-room, open-source (MIT), local-first Bee Swarm Simulator macro built in Rust + Tauri v2 + React 19.
+
+          > **Note:** These preview binaries are **unsigned** (code signing is planned for 1.0). Verify downloads against \`SHA256SUMS.txt\`. Windows SmartScreen may prompt on first run.
+
+          ## Downloads
+
+          | File | Platform | Description |
+          | --- | --- | --- |
+          | \`NectarPilot-${TAG}-windows-x86_64-setup.exe\` | Windows x64 | NSIS desktop installer |
+          | \`NectarPilot-${TAG}-windows-x86_64.msi\` | Windows x64 | WiX MSI desktop installer |
+          | \`NectarPilot-${TAG}-windows-x86_64-desktop.exe\` | Windows x64 | Standalone Tauri v2 desktop executable |
+          | \`NectarPilot-${TAG}-windows-x86_64-cli.exe\` | Windows x64 | Standalone CLI executable |
+          | \`NectarPilot-${TAG}-windows-x86_64-portable.zip\` | Windows x64 | Portable desktop + CLI + configs + docs |
+          | \`NectarPilot-${TAG}-linux-x86_64-cli.tar.gz\` | Linux x64 | Headless CLI + configs + docs |
+          | \`SHA256SUMS.txt\` | All | SHA-256 checksums |
+
+          ## Highlights
+
+          - **10-crate clean-room Rust workspace:** reactive path store, atomic persistence + corrupt-file quarantine, 67-class token taxonomy, curve-based scoring, 5 default AI profiles, Planter Studio solver, 5 watchdogs, full domain automation engine (gather, planters, quests, inventory, dispensers, bugs, bosses, Memory Match, Vic/Mondo/Server hops, RBC Gather/Fuzzy Alts, Tad Sync, boosts, Auto-Jelly, redacted reporting).
+          - **Native Windows platform layer:** \`BitBlt\`/\`PrintWindow\`/DXGI duplication probe with mode demotion, guarded \`SendInput\` with mandatory unlock + \`F8\` kill switch, global hotkeys, Windows Credential Manager store.
+          - **Vision & OCR:** dynamic \`ort\` ONNX adapter (\`DirectML -> CUDA -> CPU\` + crash guard), YOLO/CenterNet/heatmap/tile decoders, SHA-256 + SPDX license model registry, calibrated CV/template fallback, IoU tracker, 4 UI analyzers, pure-Rust 5x7 glyph OCR + WinRT/ONNX adapters.
+          - **Sandboxed Lua 5.4 scripting:** vendored \`mlua\` sandbox stripping unsafe stdlib, enforcing instruction/step/sleep/wall/memory budgets even across \`pcall\`/\`xpcall\`, 13 original built-in Lua gather patterns, hot-reload watcher, Test Bench JSONL recordings.
+          - **Encrypted multi-account relay & loopback IPC:** Internal, \`HKDF-SHA256\` + \`ChaCha20-Poly1305\` AEAD local TCP (loopback default, opt-in LAN/mDNS), and self-hosted HTTP/WS relay; loopback-only IPC server (256-bit bearer token, strict Host/Origin/CSP, Tauri CORS), 10 JSON-RPC namespaces, approval-gated Remote View/Control with audit log, Profile Studio \`/link\`, opt-in authenticated \`/mcp\`.
+          - **Honey-theme Tauri v2 desktop app:** Smoked Beeswax & Raw Honey dark theme + Sunlit Honeycomb light theme, 6 main tabs + Compact Dashboard + Squads & Relay + Profile Studio & Test Bench, zero external CDNs, system tray, and \`F8\` kill switch.
+
+          ## Safety Defaults
+
+          - Dry-run enabled by default (\`capture.dry_run: true\`; CLI \`--live\` requires \`--acknowledge-risk\`)
+          - Loopback-only IPC, relay, and opt-in MCP (\`127.0.0.1\`)
+          - Remote control disabled by default and approval-gated when enabled
+          - Telemetry and crash uploads disabled by default; preset/diagnostic exports automatically redact secrets
+
+          ## Quick Start
+
+          \`\`\`powershell
+          # Desktop app (standalone or after installer)
+          .\NectarPilot-${TAG}-windows-x86_64-desktop.exe
+
+          # CLI
+          .\NectarPilot-${TAG}-windows-x86_64-cli.exe doctor
+          .\NectarPilot-${TAG}-windows-x86_64-cli.exe run --dry-run --ticks 24 --record run.jsonl
+          .\NectarPilot-${TAG}-windows-x86_64-cli.exe serve --port 39124
+          \`\`\`
+
+          Vision defaults to the built-in zero-dependency \`color-blob\` + \`glyph-5x7\` fallback. Drop permissively licensed/user-trained \`.onnx\` models into \`models/\` per \`models/README.md\` and set \`NECTARPILOT_ORT_PATH\` / \`ORT_DYLIB_PATH\` to enable ONNX Runtime inference.
+          EOF
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --notes-file release-notes.md --title "NectarPilot $TAG" --prerelease
+          else
+            gh release create "$TAG" dist/* \
+              --title "NectarPilot $TAG" \
+              --notes-file release-notes.md \
+              --prerelease
+          fi
