@@ -83,7 +83,6 @@ scripts/                  docs link checker
 
 - [`docs/DESIGN_SPEC.md`](docs/DESIGN_SPEC.md) — product, architecture, subsystem specs, security/privacy model, milestones, acceptance criteria.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — crate map and data flow as implemented in M0.
-- [`docs/CLEAN_ROOM_POLICY.md`](docs/CLEAN_ROOM_POLICY.md) — what contributors may and may not contribute.
 - [`docs/FEATURE_PARITY.md`](docs/FEATURE_PARITY.md) — community parity goals in functional terms.
 - [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md) — configuration reference and safety defaults.
 - [`docs/VISION_AND_OCR.md`](docs/VISION_AND_OCR.md) — detection/OCR adapter plan, datasets, and model licensing.
