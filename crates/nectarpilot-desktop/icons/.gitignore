@@ -1,0 +1,2 @@
+# Re-include the clean-room PNG icons (the repository root ignores *.png).
+!*.png

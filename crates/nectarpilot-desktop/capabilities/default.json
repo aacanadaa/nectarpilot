@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Minimal desktop capabilities for NectarPilot windows",
+  "windows": ["main", "dashboard", "relay", "studio"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-close"
+  ]
+}
