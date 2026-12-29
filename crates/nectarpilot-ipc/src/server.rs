@@ -678,7 +678,35 @@ async fn host_origin_guard(
     if let Err(reason) = validate_host_origin_headers(request.headers()) {
         return forbidden_response(reason);
     }
-    next.run(request).await
+    let validated_origin = request.headers().get(header::ORIGIN).cloned();
+    if request.method() == Method::OPTIONS {
+        if let Some(origin) = validated_origin {
+            let mut response = StatusCode::NO_CONTENT.into_response();
+            let headers = response.headers_mut();
+            headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+            headers.insert(
+                header::ACCESS_CONTROL_ALLOW_METHODS,
+                HeaderValue::from_static("GET, POST, OPTIONS"),
+            );
+            headers.insert(
+                header::ACCESS_CONTROL_ALLOW_HEADERS,
+                HeaderValue::from_static("authorization, content-type"),
+            );
+            headers.insert(
+                header::ACCESS_CONTROL_MAX_AGE,
+                HeaderValue::from_static("600"),
+            );
+            headers.insert(header::VARY, HeaderValue::from_static("Origin"));
+            return response;
+        }
+    }
+    let mut response = next.run(request).await;
+    if let Some(origin) = validated_origin {
+        let headers = response.headers_mut();
+        headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+        headers.insert(header::VARY, HeaderValue::from_static("Origin"));
+    }
+    response
 }
 
 async fn require_auth(

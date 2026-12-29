@@ -450,3 +450,77 @@ async fn ws_upgrade_accepts_bearer_subprotocol() {
     let preload = ws_next_json(&mut ws).await.expect("preload_batch");
     assert_eq!(preload["event"], json!("preload_batch"));
 }
+
+#[tokio::test]
+async fn cors_allows_tauri_origin_and_blocks_disallowed_preflight() {
+    let (handle, _state) = start_default_ipc().await;
+    let addr = handle.addr;
+
+    let preflight = http_request(
+        addr,
+        "OPTIONS",
+        "/api/rpc",
+        &[
+            ("Origin", "http://tauri.localhost"),
+            ("Access-Control-Request-Method", "POST"),
+            ("Access-Control-Request-Headers", "authorization, content-type"),
+        ],
+        None,
+    )
+    .await;
+    assert_eq!(preflight.status, 204);
+    assert_eq!(
+        preflight
+            .headers
+            .get("access-control-allow-origin")
+            .map(String::as_str),
+        Some("http://tauri.localhost")
+    );
+    let allow_headers = preflight
+        .headers
+        .get("access-control-allow-headers")
+        .map(String::as_str)
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    assert!(
+        allow_headers.contains("authorization"),
+        "missing authorization in allow headers: {allow_headers}"
+    );
+
+    let auth = format!("Bearer {TEST_TOKEN}");
+    let rpc_body = json!({
+        "namespace": "Control",
+        "method": "Status",
+        "params": {}
+    })
+    .to_string();
+    let rpc_res = http_request(
+        addr,
+        "POST",
+        "/api/rpc",
+        &[
+            ("Authorization", &auth),
+            ("Origin", "http://tauri.localhost"),
+        ],
+        Some(&rpc_body),
+    )
+    .await;
+    assert_eq!(rpc_res.status, 200);
+    assert_eq!(
+        rpc_res
+            .headers
+            .get("access-control-allow-origin")
+            .map(String::as_str),
+        Some("http://tauri.localhost")
+    );
+
+    let evil_preflight = http_request(
+        addr,
+        "OPTIONS",
+        "/api/rpc",
+        &[("Origin", "https://evil.example")],
+        None,
+    )
+    .await;
+    assert_eq!(evil_preflight.status, 403);
+}

@@ -18,7 +18,11 @@ def main() -> int:
     files = [root / "README.md"]
     files += [p for p in root.glob("*.md") if p.name != "README.md"]
     files += sorted((root / "docs").glob("*.md"))
-    files += sorted((root / "ui").rglob("*.md"))
+    files += sorted(
+        p
+        for p in (root / "ui").rglob("*.md")
+        if "node_modules" not in p.parts and "dist" not in p.parts
+    )
 
     broken: list[tuple[str, str]] = []
     checked = 0
