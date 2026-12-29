@@ -58,6 +58,11 @@ relay:
   allow_lan: false           # must be explicitly enabled; LAN bind requires opt-in
   join_policy: approval      # open | approval | trusted_only
   max_members: 8
+  mode: local                # internal | local | self_hosted
+  self_hosted_url: null      # required (https://) when mode is self_hosted
+  auto_start: false
+  auto_connect: false
+  mdns_discovery: false
 
 remote:
   enabled: false             # remote control is opt-in and off by default
@@ -77,3 +82,54 @@ safety:
   kill_switch_hotkey: F8
   max_consecutive_errors: 5
   max_actions_per_minute: 600
+
+graphics:
+  preferred_capture_mode: auto   # auto | wgc | dxgi | bitblt | print_window
+  detection_frame_rate: 10
+  roblox_fps: 60
+  virtual_monitor_resolution: 1920x1080
+  ui_suspension_disabled: false
+  disable_cursor_return: false
+  memory_diagnostics_deep: false
+  linux_gpu: auto
+
+hotkeys:
+  start: F1
+  pause: F2
+  stop: F3
+  kill_switch: F8
+  custom_sequences: []
+
+appearance:
+  theme: dark                # dark | light | system
+  color_scheme: amber
+  always_on_top: false
+  background_opacity: 0.95
+  font_family: system
+  reduced_motion: false
+
+join:
+  private_server_link: ""    # secret; redacted in exports and diagnostics
+  fallback_to_public_server: true
+  preferred_hive_slot: 1
+  hive_claim_method: detect
+  reconnect_after_hours: 0
+  place_id: 0
+
+discord:
+  enabled: false
+  webhook_url: ""            # secret; redacted in exports and diagnostics
+  bot_prefix: "!"
+  use_slash_commands: true
+  rich_presence_enabled: false
+  include_text_in_hourly_embed: true
+  report_theme: midnight
+  allowed_user_ids: []
+
+diagnostics:
+  log_level: info            # trace | debug | info | warn | error
+  screenshots_on_miss: false
+  save_quest_debug_frames: false
+  capture_trace: false
+
+presets: {}
