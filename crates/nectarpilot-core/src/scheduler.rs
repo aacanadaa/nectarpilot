@@ -1,5 +1,8 @@
 use crate::config::{PlanterConfig, PlanterTrackConfig};
 use crate::error::CoreError;
+use crate::planters::{
+    LootScheduleCombo, PlanterKind, PlanterStudioConfig,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,6 +122,52 @@ fn next_slot(slot_free: &[u32], horizon: u32) -> Option<(usize, u32)> {
         .map(|(index, free)| (index, *free))
 }
 
+/// Convert the legacy M0 [`PlanterConfig`] into a Planter Studio config.
+///
+/// Each legacy track becomes a loot-schedule combo keyed by the track id:
+/// - `cycle_minutes` becomes the combo duration,
+/// - `planter` is parsed via [`PlanterKind::from_id`] (fallback: Paper),
+/// - `field` is normalized through the Studio field aliases; tracks whose
+///   field is not one of the 15 known fields are skipped because Studio
+///   validation only accepts real fields.
+///
+/// The legacy `horizon_minutes` is not stored in the Studio config; pass it to
+/// [`crate::planters::PlanterSolver::solve`] directly.
+pub fn planter_config_to_studio(config: &PlanterConfig) -> PlanterStudioConfig {
+    let mut studio = PlanterStudioConfig {
+        max_planters: config.max_planters.clamp(1, 12),
+        ..PlanterStudioConfig::default()
+    };
+    for track in &config.tracks {
+        let normalized = track.field.trim().to_ascii_lowercase();
+        let lookup = if normalized == "meadow" {
+            "sunflower"
+        } else {
+            normalized.as_str()
+        };
+        let Some(meta) = crate::planters::field_meta(lookup) else {
+            continue;
+        };
+        studio.loot_schedules.push(build_studio_combo(track, meta.field));
+    }
+    studio
+}
+
+fn build_studio_combo(track: &PlanterTrackConfig, field: String) -> LootScheduleCombo {
+    let planter = match track.planter.trim().to_ascii_lowercase().as_str() {
+        "clay" => PlanterKind::RedClay,
+        other => PlanterKind::from_id(other).unwrap_or(PlanterKind::Paper),
+    };
+    LootScheduleCombo {
+        id: track.id.clone(),
+        planter,
+        field,
+        duration_minutes: track.cycle_minutes as f32,
+        expected_nectar: planter.nectar_yield(),
+        points: LootScheduleCombo::default_points(),
+    }
+}
+
 fn config_validate_for_planner(config: &PlanterConfig) -> Result<(), CoreError> {
     if !(1..=12).contains(&config.max_planters) {
         return Err(CoreError::Validation(
@@ -203,5 +252,42 @@ mod tests {
         let mut cfg = config();
         cfg.tracks[0].cycle_minutes = 0;
         assert!(PlanterPlanner::build(&cfg).is_err());
+    }
+
+    #[test]
+    fn legacy_config_converts_to_solvable_studio_config() {
+        let legacy = config();
+        let studio = planter_config_to_studio(&legacy);
+        assert_eq!(studio.max_planters, legacy.max_planters);
+        assert_eq!(studio.loot_schedules.len(), 3);
+        assert_eq!(studio.loot_schedules[0].id, "clay_1");
+        assert_eq!(studio.loot_schedules[0].field, "sunflower"); // meadow alias
+        assert_eq!(studio.loot_schedules[0].planter, PlanterKind::RedClay);
+        assert_eq!(studio.loot_schedules[1].planter, PlanterKind::Candy);
+        assert_eq!(studio.loot_schedules[2].field, "pine_tree");
+        assert_eq!(studio.loot_schedules[2].planter, PlanterKind::Hydroponic);
+
+        let schedule = crate::planters::PlanterSolver::solve(
+            &studio,
+            &crate::planters::PlanterRuntimeState::default(),
+            legacy.horizon_minutes,
+        )
+        .unwrap();
+        assert!(!schedule.is_empty());
+        assert!(schedule
+            .items
+            .iter()
+            .all(|item| item.at_minute <= legacy.horizon_minutes));
+        // Unknown fields are skipped rather than producing invalid combos.
+        let mut with_unknown = legacy.clone();
+        with_unknown.tracks.push(PlanterTrackConfig {
+            id: "unknown_field".to_owned(),
+            field: "somewhere_else".to_owned(),
+            planter: "candy".to_owned(),
+            cycle_minutes: 60,
+            loot_interval_minutes: 30,
+        });
+        let studio = planter_config_to_studio(&with_unknown);
+        assert_eq!(studio.loot_schedules.len(), 3);
     }
 }
