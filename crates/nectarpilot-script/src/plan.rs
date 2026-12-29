@@ -47,18 +47,76 @@ impl Default for PatternLimits {
     }
 }
 
-/// Expanded step produced after validation. The M0 scaffold models patterns as
-/// declarative YAML data; M2 adds an optional sandboxed Lua 5.4 front-end that
-/// compiles to the same validated step stream.
-#[derive(Debug, Clone, PartialEq)]
+/// Expanded step produced after validation. Declarative YAML patterns and the
+/// sandboxed Lua 5.4 front-end both compile to this single validated step
+/// stream, which is what dry-run previews and the engine consume.
+///
+/// The wire representation is an internally tagged JSON object such as
+/// `{"op":"walk","direction":"Forward","studs":32.0}` so recordings and IPC
+/// payloads can round-trip flat steps without a custom codec.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
 pub enum FlatStep {
-    MoveTo { x: f32, y: f32 },
-    WalkTo { vertex: String },
-    Key { key: String, hold_ms: u64 },
-    Sleep { ms: u64 },
-    SetYaw { yaw: u8 },
+    MoveTo {
+        x: f32,
+        y: f32,
+    },
+    WalkTo {
+        vertex: String,
+    },
+    Key {
+        key: String,
+        hold_ms: u64,
+    },
+    Sleep {
+        ms: u64,
+    },
+    SetYaw {
+        yaw: u8,
+    },
     Jump,
-    Status { message: String },
+    Status {
+        message: String,
+    },
+    /// Directional walk. `direction` is one of `Forward`, `Backward`, `Left`,
+    /// `Right`, or a combined form such as `Forward+Right`.
+    Walk {
+        direction: String,
+        studs: f32,
+    },
+    /// Non-blocking / overlapped walk request.
+    WalkAsync {
+        direction: String,
+        studs: f32,
+    },
+    /// Alignment movement emitted by the Lua `WalkAlign` binding.
+    WalkAlign {
+        direction: String,
+        studs: f32,
+    },
+    SleepStuds {
+        studs: f32,
+    },
+    SleepAlign {
+        ms: u64,
+    },
+    SetPitch {
+        pitch: f32,
+    },
+    SetShiftLock {
+        enabled: bool,
+    },
+    Parachute,
+    KeyDown {
+        key: String,
+    },
+    KeyUp {
+        key: String,
+    },
+    KeyPress {
+        key: String,
+        hold_ms: u64,
+    },
 }
 
 impl PatternPlan {
