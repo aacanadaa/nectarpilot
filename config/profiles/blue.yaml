@@ -1,0 +1,281 @@
+version: 1
+name: Blue Gather (Default)
+hive: blue
+mode: balanced
+notes: Balanced blue-hive gather focusing on bubbles, stars, and blue field tokens.
+base_token_weights:
+  baby_love: 1.9
+  balloon: 1.6
+  bear_morph: 1.5
+  bloom: 2.6
+  blue_bomb: 2.43
+  blue_boost: 2.53
+  blueberry: 1.0
+  bomb: 2.2
+  bomb_plus: 2.6
+  bubble: 2.16
+  buzz_bomb: 2.0
+  coconuts: 1.4
+  dark_flame: 2.4
+  dice: 1.7
+  duped_token: 3.6
+  egg: 2.0
+  enzymes: 1.5
+  festive_mark: 3.0
+  firefly: 1.4
+  flame: 2.8
+  flame_fuel: 1.6
+  focus: 2.0
+  fuzz_ball: 0.0
+  fuzzy_bomb: 2.0
+  gifted_egg: 3.5
+  glitter: 1.7
+  golden_balloon: 2.8
+  golden_bubble: 3.78
+  guiding_star: 4.05
+  gumdrop: 1.1
+  gummy_star: 2.8
+  haste: 2.0
+  honey: 1.6
+  honey_mark: 3.2
+  impale: 0.84
+  inspire: 2.0
+  loot_drop: 3.0
+  melody: 2.6
+  micro_converter: 1.5
+  oil: 1.5
+  pineapple: 1.0
+  pollen: 1.2
+  pollen_haze: 1.5
+  pollen_mark: 3.2
+  pop_star: 4.32
+  precise_mark: 4.0
+  rage: 2.0
+  rare_token: 3.8
+  red_bomb: 0.63
+  red_boost: 0.99
+  royal_jelly: 1.5
+  scorching_star: 1.12
+  sprinkler: 1.8
+  star_shower: 1.05
+  strawberry: 1.0
+  sunflower_seed: 1.0
+  super_crit: 3.8
+  surprise_party: 3.0
+  target_practice: 3.6
+  ticket: 1.8
+  tide_surge: 4.32
+  token_link: 2.4
+  tornado: 1.4
+  treat: 0.9
+  tropical_drink: 1.5
+  vicious_spike: 0.0
+  white_boost: 1.8
+buff_curves:
+  blue_boost:
+    kind: piecewise
+    knots:
+    - - 0.0
+      - 0.8
+    - - 5.0
+      - 1.0
+    - - 15.0
+      - 1.15
+    - - 30.0
+      - 1.15
+  focus:
+    kind: piecewise
+    knots:
+    - - 0.0
+      - 0.8
+    - - 5.0
+      - 1.0
+    - - 15.0
+      - 1.15
+    - - 30.0
+      - 1.15
+  guiding_star:
+    kind: piecewise
+    knots:
+    - - 0.0
+      - 0.8
+    - - 5.0
+      - 1.0
+    - - 15.0
+      - 1.15
+    - - 30.0
+      - 1.25
+  honey_made:
+    kind: piecewise
+    knots:
+    - - 0.0
+      - 0.8
+    - - 5.0
+      - 1.0
+    - - 15.0
+      - 1.1
+    - - 30.0
+      - 1.1
+  melody:
+    kind: piecewise
+    knots:
+    - - 0.0
+      - 0.8
+    - - 5.0
+      - 1.0
+    - - 15.0
+      - 1.15
+    - - 30.0
+      - 1.18
+  pop_star:
+    kind: piecewise
+    knots:
+    - - 0.0
+      - 0.8
+    - - 5.0
+      - 1.0
+    - - 15.0
+      - 1.15
+    - - 30.0
+      - 1.25
+  tide_surge:
+    kind: piecewise
+    knots:
+    - - 0.0
+      - 0.8
+    - - 5.0
+      - 1.0
+    - - 15.0
+      - 1.15
+    - - 30.0
+      - 1.25
+collection_gates:
+  dark_flame: false
+  duped_token: true
+  fuzz_ball: false
+  rare_token: true
+  surprise_party: true
+  vicious_spike: false
+tuning:
+  hub_stud_radius: 8.0
+  hub_wait_graph_clear_ms: 1000
+  idle_square_walk_edge_studs: 24.0
+  idle_square_uninterruptible_every_n_laps: 5
+  interrupt_chase_max_distance: 20.0
+  camera_yaw_oscillation: 12.0
+  weighted_picker:
+    travel_penalty:
+      kind: linear
+      slope: 0.14
+      intercept: 0.0
+      clamp_min: 0.0
+      clamp_max: 0.85
+    hub_reach_penalty:
+      kind: linear
+      slope: 0.06
+      intercept: 0.0
+      clamp_min: 0.0
+      clamp_max: 0.8
+    first_seen_decay:
+      kind: exponential
+      base: 1.0
+      rate: -0.06
+      offset: 0.0
+      clamp_min: 0.25
+      clamp_max: 1.0
+    last_seen_decay:
+      kind: exponential
+      base: 1.0
+      rate: -0.2
+      offset: 0.0
+      clamp_min: 0.15
+      clamp_max: 1.0
+    urgency_curve:
+      kind: piecewise
+      knots:
+      - - 0.0
+        - 0.0
+      - - 0.25
+        - 0.02
+      - - 0.5
+        - 0.08
+      - - 0.8
+        - 0.25
+      - - 1.0
+        - 0.55
+    cluster_curve:
+      kind: piecewise
+      knots:
+      - - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+      - - 2.0
+        - 0.06
+      - - 4.0
+        - 0.15
+      - - 8.0
+        - 0.28
+      - - 16.0
+        - 0.35
+    cluster_radius: 16.0
+    move_speed: 300.0
+    safety_margin: 0.15
+    match_confidence: 0.5
+    urgency_bonus_weight_min: 0.6
+    hub_taper_floor: 0.3
+    base_movement_threshold: 0.35
+    movement_threshold_curve:
+      kind: linear
+      slope: 0.0
+      intercept: 0.0
+      clamp_min: null
+      clamp_max: null
+    sprinkler_cooldown_secs: 2.0
+    synthetic_rts_curve:
+      kind: piecewise
+      knots:
+      - - 0.0
+        - 0.95
+      - - 1.0
+        - 1.0
+      - - 2.5
+        - 0.8
+      - - 5.0
+        - 0.5
+      - - 10.0
+        - 0.25
+  red_gather:
+    min_matches_for_pick: 2
+    sprinkler_synthetic_score_scale: 0.35
+    skip_sprinkler_cooldown: true
+    hub_reach_penalty: 1.95
+    synthetic_rts_curve:
+      kind: piecewise
+      knots:
+      - - 0.0
+        - 0.9
+      - - 2.0
+        - 0.75
+      - - 5.0
+        - 0.45
+      - - 10.0
+        - 0.2
+    flame_heat_full_threshold: 0.85
+    flame_heat_low_cut: 0.2
+action_rules:
+- type: return_to_sprinkler
+- type: execute_pattern
+  pattern: sprinkler_shift
+- type: prefer_class
+  class_id: pop_star
+  bonus: 1.5
+- type: prefer_class
+  class_id: tide_surge
+  bonus: 1.5
+- type: prefer_class
+  class_id: golden_bubble
+  bonus: 0.8
+patterns:
+- sprinkler_shift
+- field_sweep
